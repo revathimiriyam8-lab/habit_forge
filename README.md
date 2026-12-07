@@ -1,59 +1,145 @@
-# TypeFoundry — Font Design Studio
+# HabitForge — Habit and Goal Builder
 
-A local-first font creation and typography engineering studio. Design vector glyphs with cubic Bézier curves, configure OpenType metrics and kerning pairs, preview compiled typefaces live, validate outlines, generate specimen sheets, and export usable `.otf`, `.ttf`, `.woff`, `.svg`, and UFO-structured font files.
+HabitForge is a personal productivity and habit-building platform designed to help users develop consistent routines, achieve meaningful goals, and understand their progress through detailed analytics.
 
-## Zero-Database Local Architecture
+It combines habit tracking, goal management, routine planning, journaling, productivity timers, and progress visualization in one organized workspace.
 
-TypeFoundry stores all projects directly on the local filesystem with **no database** and **no external APIs**:
+## Features
 
-```
-TypeFoundryProjects/
-  aurelia-sans/
-    project.json        # Family metadata, metrics, styles, contours, kerning, versions
-    glyphs/*.svg        # Individual vector glyph outlines synced on save
-    exports/*.otf|ttf|woff
-    backups/*.json      # Automatic rolling recovery snapshots
-  vesper-serif/
-    project.json
-    glyphs/
-    exports/
-    backups/
-```
+### Dashboard
+- View daily habits and goals.
+- Track daily completion progress.
+- Display streaks and milestones.
+- Review upcoming tasks.
+- Monitor overall productivity.
 
-Unsaved workspace edits are also buffered in browser `localStorage` for crash recovery.
+### Habit Management
+- Create, edit, and delete habits.
+- Set daily, weekly, or custom schedules.
+- Configure habit categories.
+- Track completion status.
+- Maintain habit streaks.
+- Add notes to habit entries.
 
-## Included Modules
+### Goal Management
+- Create short-term and long-term goals.
+- Set deadlines and milestones.
+- Break large goals into smaller tasks.
+- Track goal completion percentages.
+- Monitor overdue and completed goals.
 
-1. **Font Dashboard** — Local project library, specimen previews, and foundry statistics.
-2. **Font Project Manager** — Create, rename, duplicate, delete, JSON import/export, version history, and backup recovery.
-3. **Glyph Editor** — Interactive SVG cubic Bézier editor with Pen tool, anchor/handle editing, exact de Casteljau curve subdivision, primitives, undo/redo, zoom/pan, snapping grid, draggable advance width, SVG import, and resizable inspector.
-4. **Character Map** — Searchable Unicode blocks, designed/missing filtering, and custom codepoint creation.
-5. **Font Family Manager** — OpenType naming table metadata, style weights/italics, and automated style derivation.
-6. **Spacing & Kerning Studio** — Live vector typesetting strip, side bearings, advance widths, and interactive kerning pair editor.
-7. **Typography Preview** — Live text & waterfall rendered with the compiled `FontFace` binary.
-8. **Font Metrics Editor** — Visual UPM, ascender, cap height, x-height, baseline, descender, and line-gap calibration.
-9. **Variable Font Studio** — Parametric Weight/Width/Slant outline preview, custom axis metadata, and static instance extraction.
-10. **Font Pairing Lab** — Side-by-side live dual-typeface comparison with saved editorial presets.
-11. **Font Specimen Generator** — Printable proof sheets with high-DPI PNG, vector SVG, and print-to-PDF export.
-12. **Import & Export Studio** — Real `.otf`, `.ttf`, `.woff`, `.svg`, and `.ufo.json` compilation plus `.ttf`/`.otf`/`.woff` binary import.
-13. **Font Validation** — Outline topology, coverage, metrics, metadata, and round-trip OpenType binary verification.
-14. **Documentation** — Interactive Cubic Bézier de Casteljau playground, glyph anatomy explorer, and font format reference.
+### Calendar and Routine Planner
+- View habits and goals in a calendar.
+- Organize daily and weekly routines.
+- Plan recurring activities.
+- Review historical completion records.
 
-## Running the Live Studio (Node.js + Vite + Express)
+### Analytics and Reports
+- Visualize habit consistency.
+- Analyze completion rates.
+- Compare weekly and monthly performance.
+- Track streak history.
+- Identify productivity patterns.
+- Export progress reports.
+
+### Productivity Tools
+- Built-in Pomodoro timer.
+- Focus sessions.
+- Daily planning.
+- Personal journal.
+- Custom challenges.
+- Milestone tracking.
+- Reminder configuration.
+
+### Data Management
+- Local project storage.
+- Import and export user data.
+- JSON backup and restore.
+- Persistent browser storage.
+- Data reset and management controls.
+
+## Technology Stack
+
+- Python
+- Django
+- Flask for optional specialized services
+- HTML5
+- CSS3
+- JavaScript
+- Chart.js
+- Pandas
+- NumPy
+- Local JSON file storage
+- Browser LocalStorage and IndexedDB
+
+## Architecture
+
+HabitForge follows a local-first architecture.
+
+Django provides the primary application structure and server-side functionality. JavaScript manages interactive dashboards, timers, calendar views, and visualizations.
+
+User data is stored locally using JSON files and browser storage. No external database is required.
+
+## Privacy and Storage
+
+- No external AI APIs.
+- No API keys required.
+- No database server.
+- No mandatory cloud synchronization.
+- Local data storage.
+- User-controlled backups and exports.
+
+## Getting Started
+
+Clone the repository:
 
 ```bash
-npm install
-npm run dev       # Starts TypeFoundry Studio on http://localhost:3000
-npm test          # Runs automated font engine, Bézier, binary export, and persistence tests
-npm run build     # Builds production bundle
+git clone https://github.com/yourusername/habitforge.git
+cd habitforge
 ```
 
-## Optional Standalone Python / Django + FontTools Backend
-
-A zero-database Django implementation (`DATABASES = {}`) reading and writing the exact same `TypeFoundryProjects/` directory structure is provided in `django_backend/`:
+Create a virtual environment:
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python -m venv venv
+```
+
+Activate it:
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-python3 django_backend/manage.py runserver 0.0.0.0:8000
 ```
+
+Run the application:
+
+```bash
+python manage.py runserver
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+## Project Goals
+
+HabitForge aims to provide a complete personal growth environment where users can build better habits, organize their goals, maintain routines, and measure their progress over time.
+
+## License
+
+This project is intended for educational and development purposes. Add your chosen license before distributing the repository.
