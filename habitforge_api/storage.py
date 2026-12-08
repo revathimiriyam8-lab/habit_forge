@@ -146,3 +146,132 @@ class LocalJsonStorage:
             items: List[Dict[str, Any]] = []
             for path in sorted(self.backups_dir.glob("*.json"), reverse=True):
                 stat = path.stat()
+                data, _ = self._read_json_with_recovery(path, {})
+                items.append(
+                    {
+                        "filename": path.name,
+                        "createdAt": datetime.utcfromtimestamp(stat.st_mtime).isoformat() + "Z",
+                        "sizeBytes": stat.st_size,
+                        "habitCount": len(data.get("habits", [])) if isinstance(data, dict) else 0,
+                        "goalCount": len(data.get("goals", [])) if isinstance(data, dict) else 0,
+                    }
+                )
+            return items
+
+    def create_backup(self) -> Tuple[str, List[Dict[str, Any]]]:
+        with _LOCK:
+            store = self.load_store()
+            stamp = datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%S-%fZ")
+            filename = f"habitforge_backup_{stamp}.json"
+            self._atomic_write_json(self.backups_dir / filename, store)
+            return filename, self.list_backups()
+
+    def restore_backup(self, filename: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+        with _LOCK:
+            target = resolve_confined_file(self.backups_dir, filename)
+            if target is None:
+                return None, "Invalid backup filename."
+            if not target.exists():
+                return None, "Backup file not found."
+            try:
+                with open(target, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except (json.JSONDecodeError, OSError):
+                return None, "Backup file is unreadable or corrupt JSON."
+
+            check = validate_store_integrity(data)
+            if not check["valid"]:
+                return None, "Backup failed integrity validation: " + "; ".join(check["errors"])
+
+            self.write_store(data)
+            return data, None
+
+    def list_reports(self) -> List[Dict[str, Any]]:
+        with _LOCK:
+            self.ensure_dirs()
+            out: List[Dict[str, Any]] = []
+            for path in sorted(
+                list(self.reports_dir.glob("*.json")) + list(self.reports_dir.glob("*.csv")),
+                key=lambda p: p.name,
+                reverse=True,
+            ):
+                stat = path.stat()
+                fmt = "csv" if path.suffix == ".csv" else "json"
+                rtype = "weekly"
+                for candidate in ("weekly", "monthly", "habits", "goals"):
+                    if path.name.startswith(f"report_{candidate}_"):
+                        rtype = candidate
+                        break
+                out.append(
+                    {
+                        "filename": path.name,
+                        "type": rtype,
+                        "format": fmt,
+                        "createdAt": datetime.utcfromtimestamp(stat.st_mtime).isoformat() + "Z",
+                        "sizeBytes": stat.st_size,
+                    }
+                )
+            return out
+
+    def save_report(self, report_type: str, fmt: str, content: Any) -> Tuple[str, List[Dict[str, Any]]]:
+        with _LOCK:
+            self.ensure_dirs()
+            stamp = datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%S-%fZ")
+            ext = "csv" if fmt == "csv" else "json"
+            filename = f"report_{report_type}_{stamp}.{ext}"
+            target = self.reports_dir / filename
+            if ext == "csv":
+                tmp = target.with_suffix(".csv.tmp")
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(str(content or ""))
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, target)
+            else:
+                self._atomic_write_json(target, content if content is not None else {})
+            return filename, self.list_reports()
+
+    def integrity_audit(self) -> Dict[str, Any]:
+        with _LOCK:
+            store = self.load_store()
+            validation = validate_store_integrity(store)
+            files = []
+            for rel in (
+                "settings.json",
+                "habits.json",
+                "goals.json",
+                "routines.json",
+                "challenges.json",
+                "journal/entries.json",
+            ):
+                full = self.data_root / rel
+                exists = full.exists()
+                files.append(
+                    {
+                        "file": f"HabitForgeData/{rel}",
+                        "exists": exists,
+                        "sizeBytes": full.stat().st_size if exists else 0,
+                    }
+                )
+            return {**validation, "files": files}
+
+    def load_accounts(self) -> List[Dict[str, Any]]:
+        with _LOCK:
+            self.ensure_dirs()
+            accounts_path = self.data_root / "accounts.json"
+            data, _ = self._read_json_with_recovery(accounts_path, [])
+            if not isinstance(data, list):
+                return []
+            return [a for a in data if isinstance(a, dict)]
+
+    def save_accounts(self, accounts: List[Dict[str, Any]]) -> None:
+        with _LOCK:
+            self.ensure_dirs()
+            self._atomic_write_json(self.data_root / "accounts.json", accounts)
+
+    def has_accounts(self) -> bool:
+        return len(self.load_accounts()) > 0
+
+
+def get_storage() -> LocalJsonStorage:
+    return LocalJsonStorage()
