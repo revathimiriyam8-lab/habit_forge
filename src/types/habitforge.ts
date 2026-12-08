@@ -120,3 +120,126 @@ export interface Challenge {
 
 export type MoodLevel = 'energized' | 'calm' | 'focused' | 'neutral' | 'tired' | 'stressed';
 
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  content: string;
+  mood: MoodLevel;
+  habitReflection: string;
+  goalReflection: string;
+  observations: string;
+  tags: string[];
+  linkedHabitIds: string[];
+  linkedGoalIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TimerMode = 'focus' | 'pomodoro' | 'short_break' | 'long_break' | 'custom';
+
+export interface TimerSession {
+  id: string;
+  mode: TimerMode;
+  label: string;
+  durationSeconds: number;
+  completedSeconds: number;
+  completed: boolean;
+  habitId?: string;
+  goalId?: string;
+  startedAt: string;
+  endedAt: string;
+  date: string; // YYYY-MM-DD
+}
+
+export interface Reminder {
+  id: string;
+  title: string;
+  time: string; // HH:mm
+  daysOfWeek: number[]; // 0..6
+  habitId?: string;
+  enabled: boolean;
+  sound: boolean;
+  notes?: string;
+  lastTriggeredDate?: string;
+}
+
+export type DateFormatPreference = 'MMM d, yyyy' | 'yyyy-MM-dd' | 'dd/MM/yyyy' | 'MM/dd/yyyy';
+
+export interface DashboardWidgetConfig {
+  showTodayHabits: boolean;
+  showStreaks: boolean;
+  showGoals: boolean;
+  showWeeklyProgress: boolean;
+  showMonthlyStats: boolean;
+  showRecentActivity: boolean;
+}
+
+export interface UserSettings {
+  theme: 'light' | 'dark';
+  accentVariant: 'plum' | 'lavender' | 'rose';
+  weekStart: 0 | 1; // 0 = Sunday, 1 = Monday
+  dateFormat: DateFormatPreference;
+  categories: string[];
+  notificationsEnabled: boolean;
+  notificationSound: boolean;
+  defaultPomodoroMinutes: number;
+  defaultBreakMinutes: number;
+  userName: string;
+  dashboardWidgets: DashboardWidgetConfig;
+}
+
+export interface ActivityItem {
+  id: string;
+  timestamp: string;
+  type: 'habit' | 'goal' | 'routine' | 'challenge' | 'timer' | 'journal';
+  title: string;
+  detail: string;
+}
+
+export interface BackupMeta {
+  filename: string;
+  createdAt: string;
+  sizeBytes: number;
+  habitCount: number;
+  goalCount: number;
+}
+
+export interface SavedReportMeta {
+  filename: string;
+  type: 'weekly' | 'monthly' | 'habits' | 'goals';
+  format: 'json' | 'csv';
+  createdAt: string;
+  sizeBytes: number;
+}
+
+export interface HabitForgeStore {
+  version: number;
+  settings: UserSettings;
+  habits: Habit[];
+  logs: HabitLog[];
+  goals: Goal[];
+  routines: Routine[];
+  challenges: Challenge[];
+  journal: JournalEntry[];
+  timerSessions: TimerSession[];
+  reminders: Reminder[];
+  activities: ActivityItem[];
+}
+
+export type ModuleRoute =
+  | 'landing'
+  | 'dashboard'
+  | 'tracker'
+  | 'builder'
+  | 'calendar'
+  | 'streaks'
+  | 'goals'
+  | 'routines'
+  | 'analytics'
+  | 'timer'
+  | 'challenges'
+  | 'journal'
+  | 'reminders'
+  | 'reports'
+  | 'settings';
