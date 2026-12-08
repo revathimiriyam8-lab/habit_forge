@@ -733,3 +733,363 @@ def build_report(
     }
 
 
+def _seeded_fraction(seed: int) -> float:
+    x = math.sin(seed * 9301 + 49297) * 233280
+    return x - math.floor(x)
+
+
+def create_sample_store(today_key: Optional[str] = None) -> Dict[str, Any]:
+    """Deterministic sample dataset generator matching frontend schema."""
+    today = today_key or get_today_key()
+    start45 = add_days(today, -45)
+    start30 = add_days(today, -30)
+    start21 = add_days(today, -21)
+    iso_now = datetime.utcnow().isoformat() + "Z"
+
+    habits = [
+        {
+            "id": "hab_hydration",
+            "name": "Morning Hydration",
+            "description": "Drink 2.5 liters of filtered water spread evenly across the day.",
+            "category": "Health",
+            "trackingType": "quantity",
+            "targetValue": 8,
+            "unit": "glasses",
+            "schedule": {"type": "daily"},
+            "startDate": start45,
+            "color": "#493B54",
+            "reminderTime": "08:00",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_deepwork",
+            "name": "Deep Work Block",
+            "description": "Uninterrupted focused work session before checking email or messages.",
+            "category": "Productivity",
+            "trackingType": "duration",
+            "targetValue": 90,
+            "unit": "min",
+            "schedule": {"type": "weekdays"},
+            "startDate": start45,
+            "color": "#6E5583",
+            "reminderTime": "09:15",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_strength",
+            "name": "Strength & Mobility",
+            "description": "45-minute progressive resistance and hip/shoulder mobility workout.",
+            "category": "Fitness",
+            "trackingType": "duration",
+            "targetValue": 45,
+            "unit": "min",
+            "schedule": {"type": "specific_days", "daysOfWeek": [1, 3, 5, 6]},
+            "startDate": start45,
+            "color": "#8E6DA8",
+            "reminderTime": "17:30",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_reading",
+            "name": "Evening Reading",
+            "description": "Read non-fiction or technical literature away from backlit screens.",
+            "category": "Learning",
+            "trackingType": "quantity",
+            "targetValue": 25,
+            "unit": "pages",
+            "schedule": {"type": "daily"},
+            "startDate": start30,
+            "color": "#A5809F",
+            "reminderTime": "21:15",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_meditation",
+            "name": "Mindful Breathing",
+            "description": "Quiet 12-minute seated meditation to regulate focus and calm.",
+            "category": "Personal growth",
+            "trackingType": "boolean",
+            "targetValue": 1,
+            "unit": "session",
+            "schedule": {"type": "daily"},
+            "startDate": start30,
+            "color": "#7D6891",
+            "reminderTime": "07:30",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_budget",
+            "name": "Expense Review",
+            "description": "Reconcile daily spending and categorize recurring subscriptions.",
+            "category": "Finance",
+            "trackingType": "boolean",
+            "targetValue": 1,
+            "unit": "review",
+            "schedule": {"type": "times_per_week", "timesPerWeek": 3},
+            "startDate": start21,
+            "color": "#5B4968",
+            "reminderTime": "19:30",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+        {
+            "id": "hab_walk",
+            "name": "Outdoor Sunlight Walk",
+            "description": "Brisk 20-minute outdoor walk without headphones to reset posture.",
+            "category": "Lifestyle",
+            "trackingType": "numeric",
+            "targetValue": 6000,
+            "unit": "steps",
+            "schedule": {"type": "daily"},
+            "startDate": start30,
+            "color": "#9C7C98",
+            "reminderTime": "13:00",
+            "archived": False,
+            "createdAt": iso_now,
+            "updatedAt": iso_now,
+        },
+    ]
+
+    rates = {
+        "hab_hydration": 0.88,
+        "hab_deepwork": 0.82,
+        "hab_strength": 0.78,
+        "hab_reading": 0.84,
+        "hab_meditation": 0.76,
+        "hab_budget": 0.55,
+        "hab_walk": 0.80,
+    }
+    logs: List[Dict[str, Any]] = []
+    for h_idx, h in enumerate(habits):
+        for offset in range(45, -1, -1):
+            dk = add_days(today, -offset)
+            if dk < h["startDate"] or not is_habit_scheduled_on_date(h, dk):
+                continue
+            if offset == 0:
+                if h["id"] == "hab_hydration":
+                    logs.append(
+                        {
+                            "id": f"log_{h['id']}_{dk}",
+                            "habitId": h["id"],
+                            "date": dk,
+                            "completed": False,
+                            "value": 5,
+                            "note": "5 glasses done before afternoon.",
+                            "updatedAt": iso_now,
+                        }
+                    )
+                elif h["id"] in ("hab_meditation", "hab_deepwork"):
+                    logs.append(
+                        {
+                            "id": f"log_{h['id']}_{dk}",
+                            "habitId": h["id"],
+                            "date": dk,
+                            "completed": True,
+                            "value": h["targetValue"],
+                            "note": "Completed early with clear energy.",
+                            "updatedAt": iso_now,
+                        }
+                    )
+                continue
+
+            force_recent = offset <= 6 and h["id"] in (
+                "hab_hydration",
+                "hab_reading",
+                "hab_meditation",
+            )
+            roll = _seeded_fraction((h_idx + 1) * 100 + offset * 17)
+            threshold = rates.get(h["id"], 0.75)
+            if force_recent or roll < threshold:
+                logs.append(
+                    {
+                        "id": f"log_{h['id']}_{dk}",
+                        "habitId": h["id"],
+                        "date": dk,
+                        "completed": True,
+                        "value": h["targetValue"],
+                        "note": "Solid rhythm and steady focus." if offset == 1 else "",
+                        "updatedAt": iso_now,
+                    }
+                )
+            elif h["trackingType"] != "boolean" and roll < threshold + 0.1:
+                logs.append(
+                    {
+                        "id": f"log_{h['id']}_{dk}",
+                        "habitId": h["id"],
+                        "date": dk,
+                        "completed": False,
+                        "value": max(1, round(h["targetValue"] * 0.6)),
+                        "note": "Partial session on a busy day.",
+                        "updatedAt": iso_now,
+                    }
+                )
+
+    return {
+        "version": 1,
+        "settings": {
+            "theme": "light",
+            "accentVariant": "plum",
+            "weekStart": 1,
+            "dateFormat": "MMM d, yyyy",
+            "categories": [
+                "Health",
+                "Fitness",
+                "Learning",
+                "Productivity",
+                "Personal growth",
+                "Finance",
+                "Lifestyle",
+            ],
+            "notificationsEnabled": False,
+            "notificationSound": True,
+            "defaultPomodoroMinutes": 25,
+            "defaultBreakMinutes": 5,
+            "userName": "Maya",
+            "dashboardWidgets": {
+                "showTodayHabits": True,
+                "showStreaks": True,
+                "showGoals": True,
+                "showWeeklyProgress": True,
+                "showMonthlyStats": True,
+                "showRecentActivity": True,
+            },
+        },
+        "habits": habits,
+        "logs": logs,
+        "goals": [
+            {
+                "id": "goal_systems",
+                "title": "Complete Applied Systems Engineering Book",
+                "description": "Read, annotate, and summarize all 12 chapters with practical weekly notes.",
+                "category": "Learning",
+                "priority": "high",
+                "status": "active",
+                "startDate": start30,
+                "deadline": add_days(today, 34),
+                "measurementMode": "milestones",
+                "currentValue": 7,
+                "targetValue": 12,
+                "unit": "chapters",
+                "linkedHabitIds": ["hab_reading", "hab_deepwork"],
+                "createdAt": iso_now,
+                "updatedAt": iso_now,
+                "milestones": [
+                    {
+                        "id": "ms_1",
+                        "title": "Foundations & Architecture (Ch. 1–4)",
+                        "dueDate": add_days(today, -10),
+                        "completed": True,
+                        "completedAt": add_days(today, -11),
+                        "tasks": [
+                            {"id": "t_1", "title": "Read and highlight Chapters 1–4", "kind": "task", "completed": True},
+                            {"id": "t_2", "title": "Write 1-page synthesis outline", "kind": "checkpoint", "completed": True},
+                        ],
+                    },
+                    {
+                        "id": "ms_2",
+                        "title": "Resilience & Reliability Patterns (Ch. 5–8)",
+                        "dueDate": add_days(today, 12),
+                        "completed": False,
+                        "tasks": [
+                            {"id": "t_3", "title": "Read 25 pages every evening", "kind": "daily_action", "completed": True},
+                            {"id": "t_4", "title": "Complete Chapter 6–7 case diagrams", "kind": "weekly_target", "completed": True},
+                            {"id": "t_5", "title": "Draft Chapter 8 review notes", "kind": "task", "completed": False},
+                        ],
+                    },
+                ],
+            }
+        ],
+        "routines": [
+            {
+                "id": "rt_morning",
+                "name": "Calm Morning Launch",
+                "kind": "morning",
+                "description": "Structured screen-free sequence to start grounded.",
+                "daysOfWeek": [0, 1, 2, 3, 4, 5, 6],
+                "createdAt": iso_now,
+                "steps": [
+                    {"id": "rs_1", "title": "Hydrate with 2 glasses of water", "time": "07:00", "durationMinutes": 5, "habitId": "hab_hydration"},
+                    {"id": "rs_2", "title": "Seated mindful breathing", "time": "07:10", "durationMinutes": 12, "habitId": "hab_meditation"},
+                ],
+                "completions": {today: ["rs_1", "rs_2"]},
+            }
+        ],
+        "challenges": [
+            {
+                "id": "ch_21reading",
+                "title": "21-Day Screen-Free Reading",
+                "description": "Read at least 20 pages of a physical book every night before sleep.",
+                "category": "Learning",
+                "durationDays": 21,
+                "startDate": add_days(today, -10),
+                "dailyRequirement": "20+ pages before 22:30",
+                "completedDates": [add_days(today, -i) for i in range(10, 0, -1)],
+                "archived": False,
+                "createdAt": iso_now,
+            }
+        ],
+        "journal": [
+            {
+                "id": "jr_1",
+                "date": today,
+                "title": "Steady morning cadence",
+                "content": "Starting the morning with breathing lowered friction during deep work.",
+                "mood": "focused",
+                "habitReflection": "Morning meditation and deep work pair naturally.",
+                "goalReflection": "On pace to complete Chapter 8 ahead of checkpoint.",
+                "observations": "Outdoor walk after lunch restores focus.",
+                "tags": ["focus", "morning"],
+                "linkedHabitIds": ["hab_meditation", "hab_deepwork"],
+                "linkedGoalIds": ["goal_systems"],
+                "createdAt": iso_now,
+                "updatedAt": iso_now,
+            }
+        ],
+        "timerSessions": [
+            {
+                "id": "ts_1",
+                "mode": "focus",
+                "label": "Systems Architecture Notes",
+                "durationSeconds": 3000,
+                "completedSeconds": 3000,
+                "completed": True,
+                "habitId": "hab_deepwork",
+                "goalId": "goal_systems",
+                "startedAt": iso_now,
+                "endedAt": iso_now,
+                "date": today,
+            }
+        ],
+        "reminders": [
+            {
+                "id": "rem_1",
+                "title": "Morning Mindful Breathing",
+                "time": "07:30",
+                "daysOfWeek": [0, 1, 2, 3, 4, 5, 6],
+                "habitId": "hab_meditation",
+                "enabled": True,
+                "sound": True,
+                "notes": "12 minutes before checking phone",
+            }
+        ],
+        "activities": [
+            {
+                "id": "act_1",
+                "timestamp": iso_now,
+                "type": "habit",
+                "title": "Completed Deep Work Block",
+                "detail": "90 min logged for today",
+            }
+        ],
+    }
