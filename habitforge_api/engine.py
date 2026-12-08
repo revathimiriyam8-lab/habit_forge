@@ -336,3 +336,400 @@ def calculate_daily_summary(
     }
 
 
+def calculate_goal_progress(
+    goal: Dict[str, Any], today_key: Optional[str] = None
+) -> Dict[str, Any]:
+    today = today_key or get_today_key()
+    deadline = goal.get("deadline") or today
+    days_remaining = diff_days(today, deadline)
+    status = goal.get("status", "active")
+    is_overdue = status == "active" and days_remaining < 0
+
+    milestones = goal.get("milestones") or []
+    total_milestones = len(milestones)
+    completed_milestones = 0
+    total_subtasks = 0
+    completed_subtasks = 0
+
+    for m in milestones:
+        tasks = m.get("tasks") or []
+        if tasks:
+            total_subtasks += len(tasks)
+            done = sum(1 for t in tasks if t.get("completed"))
+            completed_subtasks += done
+            if m.get("completed") or done == len(tasks):
+                completed_milestones += 1
+        elif m.get("completed"):
+            completed_milestones += 1
+
+    if status == "completed":
+        return {
+            "percentage": 100,
+            "completedMilestones": completed_milestones,
+            "totalMilestones": total_milestones,
+            "completedSubtasks": completed_subtasks,
+            "totalSubtasks": total_subtasks,
+            "daysRemaining": days_remaining,
+            "isOverdue": False,
+        }
+
+    mode = goal.get("measurementMode", "milestones")
+    target_val = float(goal.get("targetValue") or 0)
+    current_val = float(goal.get("currentValue") or 0)
+
+    percentage = 0
+    if mode == "target" and target_val > 0:
+        percentage = max(0, min(100, round((current_val / target_val) * 100)))
+    elif total_subtasks > 0:
+        percentage = round((completed_subtasks / total_subtasks) * 100)
+    elif total_milestones > 0:
+        percentage = round((completed_milestones / total_milestones) * 100)
+    elif target_val > 0:
+        percentage = max(0, min(100, round((current_val / target_val) * 100)))
+
+    return {
+        "percentage": percentage,
+        "completedMilestones": completed_milestones,
+        "totalMilestones": total_milestones,
+        "completedSubtasks": completed_subtasks,
+        "totalSubtasks": total_subtasks,
+        "daysRemaining": days_remaining,
+        "isOverdue": is_overdue,
+    }
+
+
+def calculate_challenge_progress(
+    challenge: Dict[str, Any], today_key: Optional[str] = None
+) -> Dict[str, Any]:
+    today = today_key or get_today_key()
+    duration = max(1, int(challenge.get("durationDays") or 7))
+    start_date = challenge.get("startDate") or today
+    end_date = add_days(start_date, duration - 1)
+
+    valid_dates = {
+        d for d in (challenge.get("completedDates") or []) if start_date <= d <= end_date
+    }
+    completed_count = len(valid_dates)
+    percentage = min(100, round((completed_count / duration) * 100))
+    elapsed = max(0, min(duration, diff_days(start_date, today) + 1))
+
+    return {
+        "completedCount": completed_count,
+        "percentage": percentage,
+        "elapsed": elapsed,
+        "endDate": end_date,
+        "isCompleted": completed_count >= duration,
+    }
+
+
+def compute_analytics(
+    habits: List[Dict[str, Any]],
+    logs: List[Dict[str, Any]],
+    today_key: Optional[str] = None,
+    week_start: int = 1,
+    range_days: int = 30,
+) -> Dict[str, Any]:
+    today = today_key or get_today_key()
+    range_days = max(7, min(365, int(range_days)))
+    active_habits = [h for h in habits if not h.get("archived")]
+    log_idx = build_log_index(logs)
+
+    daily_series: List[Dict[str, Any]] = []
+    for idx in range(range_days):
+        dk = add_days(today, -(range_days - 1 - idx))
+        summary = calculate_daily_summary(active_habits, logs, dk, log_idx)
+        dt = parse_date_key(dk)
+        daily_series.append(
+            {
+                "date": dk,
+                "label": f"{dt.strftime('%b')} {dt.day}",
+                "percentage": summary["completionPercentage"],
+                "completed": summary["completedCount"],
+                "scheduled": summary["scheduledCount"],
+            }
+        )
+
+    # 7-day rolling mean via Python statistics
+    daily_pcts = [pt["percentage"] for pt in daily_series]
+    mean_daily_pct = round(statistics.mean(daily_pcts), 1) if daily_pcts else 0.0
+    median_daily_pct = round(statistics.median(daily_pcts), 1) if daily_pcts else 0.0
+
+    current_week_start = get_start_of_week(today, week_start)
+    weekly_series: List[Dict[str, Any]] = []
+    for idx in range(8):
+        ws = add_days(current_week_start, -(7 - idx) * 7)
+        scheduled = 0
+        completed = 0
+        for d in range(7):
+            dk = add_days(ws, d)
+            if dk > today:
+                continue
+            s = calculate_daily_summary(active_habits, logs, dk, log_idx)
+            scheduled += s["scheduledCount"]
+            completed += s["completedCount"]
+        dt = parse_date_key(ws)
+        weekly_series.append(
+            {
+                "weekStart": ws,
+                "label": f"{dt.strftime('%b')} {dt.day}",
+                "percentage": round((completed / scheduled) * 100) if scheduled > 0 else 0,
+                "completed": completed,
+                "scheduled": scheduled,
+            }
+        )
+
+    today_dt = parse_date_key(today)
+    monthly_series: List[Dict[str, Any]] = []
+    for idx in range(6):
+        offset_months = 5 - idx
+        total_m = today_dt.year * 12 + (today_dt.month - 1) - offset_months
+        y, m0 = divmod(total_m, 12)
+        m = m0 + 1
+        month_dates = [dk for dk in get_month_dates(y, m) if dk <= today]
+        scheduled = 0
+        completed = 0
+        for dk in month_dates:
+            s = calculate_daily_summary(active_habits, logs, dk, log_idx)
+            scheduled += s["scheduledCount"]
+            completed += s["completedCount"]
+        label_dt = date(y, m, 1)
+        monthly_series.append(
+            {
+                "monthKey": f"{y:04d}-{m:02d}",
+                "label": label_dt.strftime("%b %y"),
+                "percentage": round((completed / scheduled) * 100) if scheduled > 0 else 0,
+                "completed": completed,
+                "scheduled": scheduled,
+            }
+        )
+
+    habit_comparisons = [
+        {"habit": h, "stats": calculate_habit_stats(h, logs, today, week_start)}
+        for h in active_habits
+    ]
+    habit_comparisons.sort(key=lambda item: item["stats"]["consistencyScore"], reverse=True)
+
+    cat_map: Dict[str, Dict[str, int]] = {}
+    for item in habit_comparisons:
+        cat = item["habit"].get("category", "General")
+        entry = cat_map.setdefault(
+            cat, {"habitCount": 0, "rateSum": 0, "totalCompletions": 0}
+        )
+        entry["habitCount"] += 1
+        entry["rateSum"] += item["stats"]["monthlyConsistency"]
+        entry["totalCompletions"] += item["stats"]["totalCompletions"]
+
+    category_stats = [
+        {
+            "category": cat,
+            "habitCount": agg["habitCount"],
+            "averageCompletion": round(agg["rateSum"] / agg["habitCount"])
+            if agg["habitCount"] > 0
+            else 0,
+            "totalCompletions": agg["totalCompletions"],
+        }
+        for cat, agg in cat_map.items()
+    ]
+    category_stats.sort(key=lambda c: c["averageCompletion"], reverse=True)
+
+    overall_consistency = (
+        round(
+            statistics.mean([item["stats"]["consistencyScore"] for item in habit_comparisons])
+        )
+        if habit_comparisons
+        else 0
+    )
+    total_completions_all = sum(
+        item["stats"]["totalCompletions"] for item in habit_comparisons
+    )
+    best_streak_overall = max(
+        (item["stats"]["longestStreak"] for item in habit_comparisons), default=0
+    )
+    active_days = {
+        l["date"] for l in logs if l.get("date") and (l.get("completed") or float(l.get("value") or 0) > 0)
+    }
+
+    return {
+        "dailySeries": daily_series,
+        "weeklySeries": weekly_series,
+        "monthlySeries": monthly_series,
+        "categoryStats": category_stats,
+        "habitComparisons": habit_comparisons,
+        "overallConsistency": overall_consistency,
+        "totalCompletionsAllTime": total_completions_all,
+        "bestStreakOverall": best_streak_overall,
+        "activeDaysCount": len(active_days),
+        "meanDailyPercentage": mean_daily_pct,
+        "medianDailyPercentage": median_daily_pct,
+        "computedBy": "python-engine",
+    }
+
+
+def build_csv(headers: List[str], rows: List[List[Any]]) -> str:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(headers)
+    for row in rows:
+        writer.writerow(row)
+    return buf.getvalue()
+
+
+def build_report(
+    store: Dict[str, Any],
+    report_type: str = "weekly",
+    today_key: Optional[str] = None,
+) -> Dict[str, Any]:
+    today = today_key or get_today_key()
+    week_start = int((store.get("settings") or {}).get("weekStart", 1))
+    habits = store.get("habits") or []
+    logs = store.get("logs") or []
+    goals = store.get("goals") or []
+
+    analytics30 = compute_analytics(habits, logs, today, week_start, 30)
+    generated_at = datetime.utcnow().isoformat() + "Z"
+
+    if report_type == "weekly":
+        days = analytics30["dailySeries"][-7:]
+        scheduled = sum(d["scheduled"] for d in days)
+        completed = sum(d["completed"] for d in days)
+        rate = round((completed / scheduled) * 100) if scheduled > 0 else 0
+        csv_text = build_csv(
+            ["Date", "Label", "Completed", "Scheduled", "Completion %"],
+            [[d["date"], d["label"], d["completed"], d["scheduled"], d["percentage"]] for d in days],
+        )
+        return {
+            "title": "Weekly Progress Report (Last 7 Days)",
+            "json": {
+                "type": "weekly",
+                "generatedAt": generated_at,
+                "rate": rate,
+                "completed": completed,
+                "scheduled": scheduled,
+                "days": days,
+            },
+            "csv": csv_text,
+        }
+
+    if report_type == "monthly":
+        days = analytics30["dailySeries"]
+        scheduled = sum(d["scheduled"] for d in days)
+        completed = sum(d["completed"] for d in days)
+        rate = round((completed / scheduled) * 100) if scheduled > 0 else 0
+        csv_text = build_csv(
+            ["Date", "Completed", "Scheduled", "Completion %"],
+            [[d["date"], d["completed"], d["scheduled"], d["percentage"]] for d in days],
+        )
+        return {
+            "title": "Monthly Progress Report (Last 30 Days)",
+            "json": {
+                "type": "monthly",
+                "generatedAt": generated_at,
+                "rate": rate,
+                "completed": completed,
+                "scheduled": scheduled,
+                "overallConsistency": analytics30["overallConsistency"],
+                "days": days,
+            },
+            "csv": csv_text,
+        }
+
+    if report_type == "habits":
+        comps = analytics30["habitComparisons"]
+        csv_text = build_csv(
+            [
+                "Habit",
+                "Category",
+                "Schedule",
+                "Current Streak",
+                "Longest Streak",
+                "Total Completions",
+                "All-Time %",
+                "7d %",
+                "30d %",
+                "Consistency Score",
+            ],
+            [
+                [
+                    c["habit"]["name"],
+                    c["habit"]["category"],
+                    (c["habit"].get("schedule") or {}).get("type", "daily"),
+                    c["stats"]["currentStreak"],
+                    c["stats"]["longestStreak"],
+                    c["stats"]["totalCompletions"],
+                    c["stats"]["completionRate"],
+                    c["stats"]["weeklyConsistency"],
+                    c["stats"]["monthlyConsistency"],
+                    c["stats"]["consistencyScore"],
+                ]
+                for c in comps
+            ],
+        )
+        return {
+            "title": "Habit Performance Report",
+            "json": {
+                "type": "habits",
+                "generatedAt": generated_at,
+                "habits": [
+                    {
+                        "id": c["habit"]["id"],
+                        "name": c["habit"]["name"],
+                        "category": c["habit"]["category"],
+                        **c["stats"],
+                    }
+                    for c in comps
+                ],
+            },
+            "csv": csv_text,
+        }
+
+    # Goal achievement report
+    goal_entries = [
+        {"goal": g, "progress": calculate_goal_progress(g, today)} for g in goals
+    ]
+    csv_text = build_csv(
+        [
+            "Goal",
+            "Category",
+            "Status",
+            "Priority",
+            "Deadline",
+            "Progress %",
+            "Milestones Done",
+            "Total Milestones",
+        ],
+        [
+            [
+                ge["goal"]["title"],
+                ge["goal"]["category"],
+                ge["goal"]["status"],
+                ge["goal"]["priority"],
+                ge["goal"]["deadline"],
+                ge["progress"]["percentage"],
+                ge["progress"]["completedMilestones"],
+                ge["progress"]["totalMilestones"],
+            ]
+            for ge in goal_entries
+        ],
+    )
+    return {
+        "title": "Goal Achievement Report",
+        "json": {
+            "type": "goals",
+            "generatedAt": generated_at,
+            "goals": [
+                {
+                    "id": ge["goal"]["id"],
+                    "title": ge["goal"]["title"],
+                    "category": ge["goal"]["category"],
+                    "status": ge["goal"]["status"],
+                    "priority": ge["goal"]["priority"],
+                    "deadline": ge["goal"]["deadline"],
+                    **ge["progress"],
+                }
+                for ge in goal_entries
+            ],
+        },
+        "csv": csv_text,
+    }
+
+
