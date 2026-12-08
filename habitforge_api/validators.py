@@ -215,3 +215,171 @@ def validate_goal_payload(data: Any, partial: bool = False) -> Tuple[bool, List[
     return len(errors) == 0, errors
 
 
+def validate_routine_payload(data: Any, partial: bool = False) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Routine payload must be a JSON object."]
+    if not partial or "name" in data:
+        name = data.get("name")
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 120:
+            errors.append("Routine name must be a non-empty string up to 120 characters.")
+    if "kind" in data and data["kind"] not in VALID_ROUTINE_KINDS:
+        errors.append(f"Routine kind must be one of {sorted(VALID_ROUTINE_KINDS)}.")
+    if "steps" in data:
+        steps = data["steps"]
+        if not isinstance(steps, list):
+            errors.append("Routine steps must be a list.")
+        else:
+            for s in steps:
+                if not isinstance(s, dict) or not isinstance(s.get("title"), str) or not s["title"].strip():
+                    errors.append("Each routine step requires a non-empty title.")
+                if "time" in s and not is_valid_time_str(s["time"]):
+                    errors.append("Routine step time must be HH:mm.")
+                dur = s.get("durationMinutes", 5)
+                if isinstance(dur, bool) or not isinstance(dur, (int, float)) or dur < 1 or dur > 600:
+                    errors.append("Routine step durationMinutes must be between 1 and 600.")
+    return len(errors) == 0, errors
+
+
+def validate_challenge_payload(data: Any, partial: bool = False) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Challenge payload must be a JSON object."]
+    if not partial or "title" in data:
+        title = data.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title.strip()) > 120:
+            errors.append("Challenge title must be a non-empty string up to 120 characters.")
+    if not partial or "durationDays" in data:
+        dur = data.get("durationDays")
+        if isinstance(dur, bool) or not isinstance(dur, int) or not (3 <= dur <= 365):
+            errors.append("durationDays must be an integer between 3 and 365.")
+    if not partial or "startDate" in data:
+        if not is_valid_date_key(data.get("startDate")):
+            errors.append("startDate must be a valid YYYY-MM-DD date.")
+    return len(errors) == 0, errors
+
+
+def validate_journal_payload(data: Any, partial: bool = False) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Journal entry payload must be a JSON object."]
+    if not partial or "date" in data:
+        if not is_valid_date_key(data.get("date")):
+            errors.append("Journal date must be a valid YYYY-MM-DD date.")
+    if "mood" in data and data["mood"] not in VALID_MOODS:
+        errors.append(f"mood must be one of {sorted(VALID_MOODS)}.")
+    if not partial:
+        title = str(data.get("title") or "").strip()
+        content = str(data.get("content") or "").strip()
+        if not title and not content:
+            errors.append("Journal entry requires at least a title or reflection content.")
+    return len(errors) == 0, errors
+
+
+def validate_timer_session_payload(data: Any) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Timer session payload must be a JSON object."]
+    if data.get("mode") not in VALID_TIMER_MODES:
+        errors.append(f"mode must be one of {sorted(VALID_TIMER_MODES)}.")
+    dur = data.get("durationSeconds")
+    comp = data.get("completedSeconds")
+    if isinstance(dur, bool) or not isinstance(dur, (int, float)) or dur < 1 or dur > 43200:
+        errors.append("durationSeconds must be between 1 and 43200.")
+    if isinstance(comp, bool) or not isinstance(comp, (int, float)) or comp < 0 or comp > 43200:
+        errors.append("completedSeconds must be between 0 and 43200.")
+    if not is_valid_date_key(data.get("date")):
+        errors.append("date must be a valid YYYY-MM-DD calendar date.")
+    return len(errors) == 0, errors
+
+
+def validate_reminder_payload(data: Any, partial: bool = False) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Reminder payload must be a JSON object."]
+    if not partial or "title" in data:
+        title = data.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title.strip()) > 120:
+            errors.append("Reminder title must be a non-empty string up to 120 characters.")
+    if not partial or "time" in data:
+        if not is_valid_time_str(data.get("time")):
+            errors.append("Reminder time must be in HH:mm 24-hour format.")
+    if "daysOfWeek" in data:
+        days = data["daysOfWeek"]
+        if (
+            not isinstance(days, list)
+            or not days
+            or not all(isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 6 for d in days)
+        ):
+            errors.append("daysOfWeek must be a non-empty list of integers in 0..6.")
+    return len(errors) == 0, errors
+
+
+def validate_settings_payload(data: Any) -> Tuple[bool, List[str]]:
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return False, ["Settings payload must be a JSON object."]
+    if "theme" in data and data["theme"] not in ("light", "dark"):
+        errors.append("theme must be 'light' or 'dark'.")
+    if "weekStart" in data and data["weekStart"] not in (0, 1):
+        errors.append("weekStart must be 0 (Sunday) or 1 (Monday).")
+    if "dateFormat" in data and data["dateFormat"] not in VALID_DATE_FORMATS:
+        errors.append(f"dateFormat must be one of {sorted(VALID_DATE_FORMATS)}.")
+    if "categories" in data:
+        cats = data["categories"]
+        if not isinstance(cats, list) or not cats or not all(isinstance(c, str) and c.strip() for c in cats):
+            errors.append("categories must be a non-empty list of strings.")
+    return len(errors) == 0, errors
+
+
+def validate_store_integrity(raw: Any) -> Dict[str, Any]:
+    errors: List[str] = []
+    if not isinstance(raw, dict):
+        return {
+            "valid": False,
+            "errors": ["Store payload is not a JSON object."],
+            "summary": {
+                "habits": 0,
+                "logs": 0,
+                "goals": 0,
+                "routines": 0,
+                "challenges": 0,
+                "journal": 0,
+                "timerSessions": 0,
+                "reminders": 0,
+            },
+        }
+
+    if not isinstance(raw.get("settings"), dict):
+        errors.append("Missing settings object.")
+    for list_field in ("habits", "logs", "goals", "routines", "challenges", "journal"):
+        if not isinstance(raw.get(list_field), list):
+            errors.append(f"Missing {list_field} array.")
+
+    seen_habit_ids = set()
+    for h in raw.get("habits") or []:
+        if not isinstance(h, dict) or not h.get("id") or not h.get("name"):
+            errors.append("Found habit without id or name.")
+            continue
+        if h["id"] in seen_habit_ids:
+            errors.append(f"Duplicate habit ID detected: {h['id']}")
+        seen_habit_ids.add(h["id"])
+
+    for l in raw.get("logs") or []:
+        if not isinstance(l, dict) or not l.get("habitId") or not is_valid_date_key(l.get("date")):
+            errors.append(f"Invalid log date or habitId on log {l.get('id') if isinstance(l, dict) else 'unknown'}")
+
+    return {
+        "valid": len(errors) == 0,
+        "errors": errors,
+        "summary": {
+            "habits": len(raw.get("habits") or []) if isinstance(raw.get("habits"), list) else 0,
+            "logs": len(raw.get("logs") or []) if isinstance(raw.get("logs"), list) else 0,
+            "goals": len(raw.get("goals") or []) if isinstance(raw.get("goals"), list) else 0,
+            "routines": len(raw.get("routines") or []) if isinstance(raw.get("routines"), list) else 0,
+            "challenges": len(raw.get("challenges") or []) if isinstance(raw.get("challenges"), list) else 0,
+            "journal": len(raw.get("journal") or []) if isinstance(raw.get("journal"), list) else 0,
+            "timerSessions": len(raw.get("timerSessions") or []) if isinstance(raw.get("timerSessions"), list) else 0,
+            "reminders": len(raw.get("reminders") or []) if isinstance(raw.get("reminders"), list) else 0,
+        },
+    }
