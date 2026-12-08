@@ -138,3 +138,158 @@ def _prune_revoked() -> None:
         _REVOKED_JTIS.pop(jti, None)
 
 
+def issue_bearer_token(user: Dict[str, Any]) -> str:
+    now = int(time.time())
+    claims = {
+        "uid": str(user["id"]),
+        "email": str(user["email"]),
+        "name": str(user["name"]),
+        "iat": now,
+        "exp": now + _TOKEN_TTL_SECONDS,
+        "jti": secrets.token_hex(12),
+    }
+    payload_b64 = _b64url_encode(
+        json.dumps(claims, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
+    sig = hmac.new(
+        _get_signing_key(),
+        payload_b64.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    return f"{payload_b64}.{_b64url_encode(sig)}"
+
+
+def verify_bearer_token(token: str) -> Optional[Dict[str, Any]]:
+    if not token or "." not in token:
+        return None
+    parts = token.split(".")
+    if len(parts) != 2:
+        return None
+    payload_b64, sig_b64 = parts
+    expected_sig = hmac.new(
+        _get_signing_key(),
+        payload_b64.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    provided_sig = _b64url_decode(sig_b64)
+    if provided_sig is None or not hmac.compare_digest(expected_sig, provided_sig):
+        return None
+
+    raw_payload = _b64url_decode(payload_b64)
+    if raw_payload is None:
+        return None
+    try:
+        claims = json.loads(raw_payload.decode("utf-8"))
+    except Exception:
+        return None
+
+    if not isinstance(claims, dict):
+        return None
+    exp = claims.get("exp")
+    jti = claims.get("jti")
+    if not isinstance(exp, (int, float)) or exp <= time.time():
+        return None
+    if not isinstance(jti, str) or not jti:
+        return None
+
+    with _AUTH_LOCK:
+        _prune_revoked()
+        if jti in _REVOKED_JTIS:
+            return None
+
+    return claims
+
+
+def revoke_bearer_token(token: str) -> None:
+    claims = verify_bearer_token(token)
+    if not claims:
+        return
+    with _AUTH_LOCK:
+        _prune_revoked()
+        _REVOKED_JTIS[str(claims["jti"])] = float(claims["exp"])
+
+
+def extract_bearer_token(request: HttpRequest) -> Optional[str]:
+    header = request.META.get("HTTP_AUTHORIZATION", "")
+    if not isinstance(header, str):
+        return None
+    parts = header.strip().split(" ", 1)
+    if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+        return parts[1].strip()
+    return None
+
+
+def get_authenticated_user(
+    request: HttpRequest, storage: LocalJsonStorage
+) -> Optional[Dict[str, Any]]:
+    token = extract_bearer_token(request)
+    if not token:
+        return None
+    claims = verify_bearer_token(token)
+    if not claims:
+        return None
+
+    accounts = storage.load_accounts()
+    uid = claims.get("uid")
+    for acc in accounts:
+        if acc.get("id") == uid:
+            return public_user(acc)
+    return None
+
+
+def require_authenticated(
+    request: HttpRequest, storage: LocalJsonStorage
+) -> Tuple[Optional[Dict[str, Any]], Optional[JsonResponse]]:
+    user = get_authenticated_user(request, storage)
+    if user is None:
+        return None, JsonResponse(
+            {"error": "Authentication required. Please sign in to continue."},
+            status=401,
+        )
+    return user, None
+
+
+def public_user(account: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": str(account.get("id", "")),
+        "name": str(account.get("name", "")),
+        "email": str(account.get("email", "")),
+        "createdAt": str(account.get("createdAt", "")),
+    }
+
+
+def register_local_account(
+    storage: LocalJsonStorage, name: str, email: str, password: str
+) -> Tuple[Optional[Dict[str, Any]], Optional[str], int]:
+    with _AUTH_LOCK:
+        accounts = storage.load_accounts()
+        for existing in accounts:
+            if str(existing.get("email", "")).strip().lower() == email:
+                return None, "An account with this email already exists. Please sign in.", 409
+
+        now = datetime.utcnow().isoformat() + "Z"
+        account = {
+            "id": generate_id("usr"),
+            "name": name,
+            "email": email,
+            "passwordHash": hash_password(password),
+            "createdAt": now,
+        }
+        accounts.append(account)
+        storage.save_accounts(accounts)
+        return public_user(account), None, 201
+
+
+def authenticate_local_account(
+    storage: LocalJsonStorage, email: str, password: str
+) -> Optional[Dict[str, Any]]:
+    with _AUTH_LOCK:
+        accounts = storage.load_accounts()
+        for acc in accounts:
+            if str(acc.get("email", "")).strip().lower() == email:
+                if verify_password(password, str(acc.get("passwordHash", ""))):
+                    return public_user(acc)
+                return None
+        # Perform dummy scrypt verification to reduce timing differences
+        hash_password(password)
+        return None
