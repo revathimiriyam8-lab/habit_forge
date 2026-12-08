@@ -1,6 +1,6 @@
 {
-  "name": "TypeFoundry — Font Design Studio",
-  "description": "Local-first professional font design studio for vector glyph editing, metrics, kerning, specimen generation, and real TTF/OTF/WOFF font compilation.",
+  "name": "HabitForge — Habit and Goal Builder",
+  "description": "Offline-first personal habit, routine, and goal management platform with deterministic streak calculations, interactive analytics, focus timer, journaling, and local JSON storage.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
