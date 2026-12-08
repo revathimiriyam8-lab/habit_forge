@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-lavender: #E9E1F5;
+  --color-soft-purple: #BCA9DC;
+  --color-warm-cream: #FFF9F0;
+  --color-soft-pink: #F3DCE8;
+  --color-dark-plum: #493B54;
+  --color-charcoal: #302B34;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edge-to-edge full-bleed workspace with zero left/right outer side gaps */
+.hf-edge-workspace {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hf-edge-workspace > div {
+  width: 100%;
+  margin: 0;
+}
+
+/* Flatten outer border-radius on direct edge-touching sections so surfaces sit seamlessly flush against both sides */
+.hf-edge-workspace > div > section,
+.hf-edge-workspace > div > div > section,
+.hf-edge-workspace > div > div > div > section {
+  border-radius: 0;
+}
+
+.hf-edge-workspace > div > section {
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+/* Remove side gaps on direct 2/4-column KPI strips & split grids while preserving hairline dividers */
+.hf-edge-workspace > div > .grid,
+.hf-edge-workspace > div.grid {
+  gap: 0;
+}
+
+.hf-edge-workspace > div > .grid > div,
+.hf-edge-workspace > div > .grid > section,
+.hf-edge-workspace > div.grid > section {
+  border-radius: 0;
+}
+
+/* Subtle custom scrollbars matching plum/lavender palette */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(73, 59, 84, 0.22);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(188, 169, 220, 0.25);
+}
+
+/* Print styling for Reports Studio */
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #302B34 !important;
+  }
+}
