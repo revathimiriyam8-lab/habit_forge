@@ -184,3 +184,190 @@ export const HabitBuilderView: React.FC = () => {
                 setForm(blankForm());
               }}
               className="text-xs font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline"
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+              Habit Name
+            </label>
+            <input
+              type="text"
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="e.g., Morning Stretching"
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0] focus:outline-none focus:ring-2 focus:ring-[#493B54]/30 dark:focus:ring-[#BCA9DC]/40"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+              Description
+            </label>
+            <textarea
+              rows={2}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="Define what counts as complete so tracking stays objective."
+              className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0] focus:outline-none focus:ring-2 focus:ring-[#493B54]/30 dark:focus:ring-[#BCA9DC]/40"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                Category
+              </label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0]"
+              >
+                {store.settings.categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                Tracking Type
+              </label>
+              <select
+                value={form.trackingType}
+                onChange={(e) => {
+                  const t = e.target.value as HabitTrackingType;
+                  const unitDefaults: Record<HabitTrackingType, string> = {
+                    boolean: 'session',
+                    quantity: 'pages',
+                    duration: 'min',
+                    numeric: 'steps',
+                  };
+                  setForm({
+                    ...form,
+                    trackingType: t,
+                    unit: unitDefaults[t],
+                    targetValue: t === 'boolean' ? 1 : t === 'duration' ? 30 : t === 'numeric' ? 5000 : 10,
+                  });
+                }}
+                className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0]"
+              >
+                <option value="boolean">Simple Check-off</option>
+                <option value="quantity">Quantity (glasses, pages)</option>
+                <option value="duration">Duration (minutes)</option>
+                <option value="numeric">Numeric Value (steps, words)</option>
+              </select>
+            </div>
+          </div>
+
+          {form.trackingType !== 'boolean' && (
+            <div className="grid grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                  Daily Target
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.targetValue}
+                  onChange={(e) => setForm({ ...form, targetValue: Number(e.target.value) || 1 })}
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                  Unit
+                </label>
+                <input
+                  type="text"
+                  value={form.unit}
+                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                  placeholder="min, pages, glasses"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+              Schedule & Rest Days
+            </label>
+            <select
+              value={form.frequencyType}
+              onChange={(e) =>
+                setForm({ ...form, frequencyType: e.target.value as HabitFrequencyType })
+              }
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0]"
+            >
+              <option value="daily">Daily (Every day)</option>
+              <option value="weekdays">Weekdays (Mon–Fri, Sat/Sun rest)</option>
+              <option value="weekends">Weekends (Sat–Sun)</option>
+              <option value="specific_days">Specific Days of Week</option>
+              <option value="times_per_week">Flexible Times per Week</option>
+              <option value="monthly_days">Specific Days of Month</option>
+            </select>
+          </div>
+
+          {form.frequencyType === 'specific_days' && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[0, 1, 2, 3, 4, 5, 6].map((day) => {
+                const active = form.daysOfWeek.includes(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleDayOfWeek(day)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821]'
+                        : 'bg-[#E9E1F5]/70 text-[#493B54] dark:bg-[#352C40] dark:text-[#E9E1F5]'
+                    }`}
+                  >
+                    {formatShortWeekday(day)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {form.frequencyType === 'times_per_week' && (
+            <div>
+              <label className="block text-xs text-[#493B54]/75 dark:text-[#BCA9DC]/80 mb-1">
+                Weekly target count (1–7)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={7}
+                value={form.timesPerWeek}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    timesPerWeek: Math.max(1, Math.min(7, Number(e.target.value) || 1)),
+                  })
+                }
+                className="w-28 px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+            </div>
+          )}
+
+          {form.frequencyType === 'monthly_days' && (
+            <div>
+              <label className="block text-xs text-[#493B54]/75 dark:text-[#BCA9DC]/80 mb-1">
+                Days of month (comma separated, e.g. 1, 10, 20)
+              </label>
+              <input
+                type="text"
+                value={form.daysOfMonthText}
+                onChange={(e) => setForm({ ...form, daysOfMonthText: e.target.value })}
+                className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+            </div>
