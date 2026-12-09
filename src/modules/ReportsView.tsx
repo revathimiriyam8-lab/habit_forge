@@ -204,3 +204,210 @@ export const ReportsView: React.FC = () => {
               ['goals', 'Goal Achievement'],
             ] as const
           ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setReportType(id)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                reportType === id
+                  ? 'bg-white dark:bg-[#3A3045] text-[#302B34] dark:text-[#FFF9F0] shadow-xs'
+                  : 'text-[#493B54]/75 dark:text-[#BCA9DC]/75'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => handleExportReport('csv')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#E9E1F5]/50 dark:hover:bg-[#352C40] whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportReport('json')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#E9E1F5]/50 dark:hover:bg-[#352C40] whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => saveReportSnapshot(reportType, 'json', reportData.json)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#E9E1F5] text-[#493B54] dark:bg-[#3A3045] dark:text-[#FFF9F0] whitespace-nowrap"
+          >
+            <Save className="h-3.5 w-3.5" />
+            Save Local Snapshot
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821] whitespace-nowrap"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Print Summary
+          </button>
+        </div>
+      </section>
+
+      {/* Printable Report Sheet */}
+      <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 border-b border-[#493B54]/12 dark:border-[#BCA9DC]/14">
+          <div>
+            <div className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+              HabitForge Personal Report · {store.settings.userName || 'Workspace'}
+            </div>
+            <h2 className="font-display text-xl font-bold text-[#302B34] dark:text-[#FFF9F0] mt-1">
+              {reportData.title}
+            </h2>
+          </div>
+          <div className="text-xs font-mono tabular-nums text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+            Generated {formatDisplayDate(todayKey, store.settings.dateFormat)}
+          </div>
+        </div>
+
+        {(reportType === 'weekly' || reportType === 'monthly') && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[#493B54]/12 dark:border-[#BCA9DC]/15 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                  <th className="py-2.5 pr-4 font-medium">Date</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Completed</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Scheduled</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">Completion %</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10">
+                {(reportType === 'weekly' ? weeklyRows : analytics30.dailySeries).map((row) => (
+                  <tr key={row.date}>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+                      {formatDisplayDate(row.date, store.settings.dateFormat)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">{row.completed}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">{row.scheduled}</td>
+                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums font-semibold">
+                      {row.percentage}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {reportType === 'habits' && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[#493B54]/12 dark:border-[#BCA9DC]/15 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                  <th className="py-2.5 pr-4 font-medium">Habit</th>
+                  <th className="py-2.5 px-3 font-medium">Category</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Current</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Longest</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Total</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">30d %</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10">
+                {analytics30.habitComparisons.map(({ habit, stats }) => (
+                  <tr key={habit.id}>
+                    <td className="py-2.5 pr-4 font-medium text-[#302B34] dark:text-[#FFF9F0]">
+                      {habit.name}
+                    </td>
+                    <td className="py-2.5 px-3 text-[#493B54]/75 dark:text-[#BCA9DC]/75">
+                      {habit.category}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                      {stats.currentStreak}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                      {stats.longestStreak}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                      {stats.totalCompletions}
+                    </td>
+                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums font-semibold">
+                      {stats.monthlyConsistency}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {reportType === 'goals' && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[#493B54]/12 dark:border-[#BCA9DC]/15 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                  <th className="py-2.5 pr-4 font-medium">Goal</th>
+                  <th className="py-2.5 px-3 font-medium">Status</th>
+                  <th className="py-2.5 px-3 font-medium">Deadline</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Milestones</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">Progress</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10">
+                {goalRows.map(({ goal, progress }) => (
+                  <tr key={goal.id}>
+                    <td className="py-2.5 pr-4 font-medium text-[#302B34] dark:text-[#FFF9F0]">
+                      {goal.title}
+                    </td>
+                    <td className="py-2.5 px-3 capitalize text-[#493B54]/75 dark:text-[#BCA9DC]/75">
+                      {goal.status}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums">
+                      {formatDisplayDate(goal.deadline, store.settings.dateFormat)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                      {progress.completedMilestones}/{progress.totalMilestones}
+                    </td>
+                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums font-semibold">
+                      {progress.percentage}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Saved Snapshots in HabitForgeData/reports/ */}
+      <section className="no-print bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+        <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0] pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+          Saved Local Report Snapshots (HabitForgeData/reports/)
+        </h3>
+        {savedReports.length === 0 ? (
+          <p className="py-5 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+            Click “Save Local Snapshot” above to archive a timestamped report JSON into your local directory.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[#493B54]/10 dark:divide-[#BCA9DC]/12 mt-1">
+            {savedReports.map((rep) => (
+              <li key={rep.filename} className="py-3 flex items-center justify-between gap-3 text-sm">
+                <div>
+                  <div className="font-mono text-xs text-[#302B34] dark:text-[#FFF9F0]">
+                    {rep.filename}
+                  </div>
+                  <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 capitalize">
+                    {rep.type} · {rep.format.toUpperCase()} · {(rep.sizeBytes / 1024).toFixed(1)} KB
+                  </div>
+                </div>
+                <span className="text-xs font-mono tabular-nums text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+                  {rep.createdAt.slice(0, 10)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};
