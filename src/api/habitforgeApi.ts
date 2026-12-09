@@ -159,3 +159,164 @@ export const habitForgeApi = {
   toggleArchiveHabit: (id: string) =>
     requestJson<{ ok: boolean; habit: Habit }>(`/api/habits/${encodeURIComponent(id)}/archive`, {
       method: 'POST',
+    }),
+  deleteHabit: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/habits/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  upsertHabitLog: (
+    habitId: string,
+    payload: { date: string; completed?: boolean; value?: number; note?: string }
+  ) =>
+    requestJson<{ ok: boolean }>(`/api/habits/${encodeURIComponent(habitId)}/logs`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Goals & Milestones
+  createGoal: (goal: Goal) =>
+    requestJson<{ ok: boolean; goal: Goal }>('/api/goals', {
+      method: 'POST',
+      body: JSON.stringify(goal),
+    }),
+  updateGoal: (id: string, patch: Partial<Goal>) =>
+    requestJson<{ ok: boolean; goal: Goal }>(`/api/goals/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  deleteGoal: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/goals/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Routines
+  createRoutine: (routine: Routine) =>
+    requestJson<{ ok: boolean; routine: Routine }>('/api/routines', {
+      method: 'POST',
+      body: JSON.stringify(routine),
+    }),
+  updateRoutine: (id: string, patch: Partial<Routine>) =>
+    requestJson<{ ok: boolean; routine: Routine }>(`/api/routines/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  deleteRoutine: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/routines/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  toggleRoutineStep: (routineId: string, stepId: string, date: string) =>
+    requestJson<{ ok: boolean }>(`/api/routines/${encodeURIComponent(routineId)}/toggle-step`, {
+      method: 'POST',
+      body: JSON.stringify({ stepId, date }),
+    }),
+
+  // Challenges
+  createChallenge: (challenge: Challenge) =>
+    requestJson<{ ok: boolean; challenge: Challenge }>('/api/challenges', {
+      method: 'POST',
+      body: JSON.stringify(challenge),
+    }),
+  updateChallenge: (id: string, patch: Partial<Challenge>) =>
+    requestJson<{ ok: boolean; challenge: Challenge }>(
+      `/api/challenges/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }
+    ),
+  deleteChallenge: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/challenges/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  toggleChallengeDate: (challengeId: string, date: string) =>
+    requestJson<{ ok: boolean }>(
+      `/api/challenges/${encodeURIComponent(challengeId)}/toggle-date`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ date }),
+      }
+    ),
+
+  // Journal
+  createJournalEntry: (entry: JournalEntry) =>
+    requestJson<{ ok: boolean; entry: JournalEntry }>('/api/journal', {
+      method: 'POST',
+      body: JSON.stringify(entry),
+    }),
+  updateJournalEntry: (id: string, patch: Partial<JournalEntry>) =>
+    requestJson<{ ok: boolean; entry: JournalEntry }>(
+      `/api/journal/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }
+    ),
+  deleteJournalEntry: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/journal/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Focus Timer
+  createTimerSession: (session: TimerSession) =>
+    requestJson<{ ok: boolean; session: TimerSession }>('/api/timer/sessions', {
+      method: 'POST',
+      body: JSON.stringify(session),
+    }),
+  deleteTimerSession: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/timer/sessions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Reminders
+  createReminder: (reminder: Reminder) =>
+    requestJson<{ ok: boolean; reminder: Reminder }>('/api/reminders', {
+      method: 'POST',
+      body: JSON.stringify(reminder),
+    }),
+  updateReminder: (id: string, patch: Partial<Reminder>) =>
+    requestJson<{ ok: boolean; reminder: Reminder }>(
+      `/api/reminders/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }
+    ),
+  deleteReminder: (id: string) =>
+    requestJson<{ ok: boolean }>(`/api/reminders/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Analytics & Reports (Django -> Flask Analytics Service)
+  getAnalytics: (days: number, today: string) =>
+    requestJson<AnalyticsBundle & { meanDailyPercentage?: number; medianDailyPercentage?: number }>(
+      `/api/analytics?days=${encodeURIComponent(String(days))}&today=${encodeURIComponent(today)}`
+    ),
+  generateReport: (type: 'weekly' | 'monthly' | 'habits' | 'goals') =>
+    requestJson<{ title: string; json: unknown; csv: string }>(
+      `/api/reports/generate?type=${encodeURIComponent(type)}&format=json`
+    ),
+  listReports: () => requestJson<{ reports: SavedReportMeta[] }>('/api/reports'),
+  saveReport: (type: 'weekly' | 'monthly' | 'habits' | 'goals', format: 'json' | 'csv', content?: unknown) =>
+    requestJson<{ ok: boolean; filename: string; reports: SavedReportMeta[] }>('/api/reports', {
+      method: 'POST',
+      body: JSON.stringify({ type, format, content }),
+    }),
+
+  // Settings, Backups & Integrity
+  updateSettings: (patch: Partial<UserSettings>) =>
+    requestJson<{ ok: boolean; settings: UserSettings }>('/api/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  listBackups: () => requestJson<{ backups: BackupMeta[] }>('/api/backups'),
+  createBackup: () =>
+    requestJson<{ ok: boolean; filename: string; backups: BackupMeta[] }>('/api/backups', {
+      method: 'POST',
+    }),
+  restoreBackup: (filename: string) =>
+    requestJson<{ ok: boolean; store: HabitForgeStore }>('/api/backups/restore', {
+      method: 'POST',
+      body: JSON.stringify({ filename }),
+    }),
+  getIntegrity: () => requestJson<IntegrityAuditResult>('/api/integrity'),
+};
