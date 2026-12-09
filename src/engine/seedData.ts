@@ -222,3 +222,227 @@ export function createSampleStore(todayKey: string = getTodayKey()): HabitForgeS
       const forceRecent = offset <= 6 && (habit.id === 'hab_hydration' || habit.id === 'hab_reading' || habit.id === 'hab_meditation');
       const roll = seededFraction((hIdx + 1) * 100 + offset * 17);
       const threshold = rates[habit.id] ?? 0.75;
+
+      if (forceRecent || roll < threshold) {
+        logs.push({
+          id: `log_${habit.id}_${dk}`,
+          habitId: habit.id,
+          date: dk,
+          completed: true,
+          value: habit.targetValue,
+          note: offset === 1 ? 'Solid rhythm and steady focus.' : '',
+          updatedAt: isoNow,
+        });
+      } else if (habit.trackingType !== 'boolean' && roll < threshold + 0.1) {
+        const partial = Math.max(1, Math.round(habit.targetValue * 0.6));
+        logs.push({
+          id: `log_${habit.id}_${dk}`,
+          habitId: habit.id,
+          date: dk,
+          completed: false,
+          value: partial,
+          note: 'Partial session on a busy day.',
+          updatedAt: isoNow,
+        });
+      }
+    }
+  });
+
+  const goals: Goal[] = [
+    {
+      id: 'goal_systems',
+      title: 'Complete Applied Systems Engineering Book',
+      description: 'Read, annotate, and summarize all 12 chapters with practical weekly notes.',
+      category: 'Learning',
+      priority: 'high',
+      status: 'active',
+      startDate: start30,
+      deadline: addDays(todayKey, 34),
+      measurementMode: 'milestones',
+      currentValue: 7,
+      targetValue: 12,
+      unit: 'chapters',
+      linkedHabitIds: ['hab_reading', 'hab_deepwork'],
+      createdAt: isoNow,
+      updatedAt: isoNow,
+      milestones: [
+        {
+          id: 'ms_1',
+          title: 'Foundations & Architecture (Ch. 1–4)',
+          dueDate: addDays(todayKey, -10),
+          completed: true,
+          completedAt: addDays(todayKey, -11),
+          tasks: [
+            { id: 't_1', title: 'Read and highlight Chapters 1–4', kind: 'task', completed: true },
+            { id: 't_2', title: 'Write 1-page synthesis outline', kind: 'checkpoint', completed: true },
+          ],
+        },
+        {
+          id: 'ms_2',
+          title: 'Resilience & Reliability Patterns (Ch. 5–8)',
+          dueDate: addDays(todayKey, 12),
+          completed: false,
+          tasks: [
+            { id: 't_3', title: 'Read 25 pages every evening', kind: 'daily_action', completed: true },
+            { id: 't_4', title: 'Complete Chapter 6–7 case diagrams', kind: 'weekly_target', completed: true },
+            { id: 't_5', title: 'Draft Chapter 8 review notes', kind: 'task', completed: false },
+          ],
+        },
+        {
+          id: 'ms_3',
+          title: 'Final Capstone Summary (Ch. 9–12)',
+          dueDate: addDays(todayKey, 34),
+          completed: false,
+          tasks: [
+            { id: 't_6', title: 'Finish remaining 4 chapters', kind: 'task', completed: false },
+            { id: 't_7', title: 'Build personal reference checklist', kind: 'checkpoint', completed: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'goal_halfmarathon',
+      title: 'Build Aerobic Base to 120 km Running Volume',
+      description: 'Consistent zone-2 cardio and strength work without injury.',
+      category: 'Fitness',
+      priority: 'high',
+      status: 'active',
+      startDate: start45,
+      deadline: addDays(todayKey, 28),
+      measurementMode: 'target',
+      currentValue: 78,
+      targetValue: 120,
+      unit: 'km',
+      linkedHabitIds: ['hab_strength', 'hab_walk'],
+      createdAt: isoNow,
+      updatedAt: isoNow,
+      milestones: [
+        {
+          id: 'ms_run1',
+          title: 'Reach 60 km cumulative base',
+          dueDate: addDays(todayKey, -5),
+          completed: true,
+          tasks: [
+            { id: 'tr_1', title: 'Log 3 structured sessions weekly', kind: 'weekly_target', completed: true },
+          ],
+        },
+        {
+          id: 'ms_run2',
+          title: 'Complete 15 km long steady run',
+          dueDate: addDays(todayKey, 18),
+          completed: false,
+          tasks: [
+            { id: 'tr_2', title: 'Mobility warm-up before every session', kind: 'daily_action', completed: false },
+            { id: 'tr_3', title: 'Tempo checkpoint test', kind: 'checkpoint', completed: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'goal_emergency',
+      title: 'Build 6-Month Calm Reserve Fund',
+      description: 'Automate monthly transfers and trim unused recurring expenses.',
+      category: 'Finance',
+      priority: 'medium',
+      status: 'active',
+      startDate: start45,
+      deadline: addDays(todayKey, 75),
+      measurementMode: 'target',
+      currentValue: 4200,
+      targetValue: 6000,
+      unit: 'USD',
+      linkedHabitIds: ['hab_budget'],
+      createdAt: isoNow,
+      updatedAt: isoNow,
+      milestones: [
+        {
+          id: 'ms_fin1',
+          title: 'Audit all subscriptions and set weekly caps',
+          dueDate: addDays(todayKey, -12),
+          completed: true,
+          tasks: [
+            { id: 'tf_1', title: 'Cancel dormant accounts', kind: 'task', completed: true },
+          ],
+        },
+        {
+          id: 'ms_fin2',
+          title: 'Hit $5,000 checkpoint',
+          dueDate: addDays(todayKey, 35),
+          completed: false,
+          tasks: [
+            { id: 'tf_2', title: 'Weekly Sunday ledger review', kind: 'weekly_target', completed: false },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const routines: Routine[] = [
+    {
+      id: 'rt_morning',
+      name: 'Calm Morning Launch',
+      kind: 'morning',
+      description: 'Structured 60-minute screen-free sequence to start the day grounded.',
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      createdAt: isoNow,
+      steps: [
+        { id: 'rs_1', title: 'Hydrate with 2 glasses of water', time: '07:00', durationMinutes: 5, habitId: 'hab_hydration' },
+        { id: 'rs_2', title: 'Seated mindful breathing', time: '07:10', durationMinutes: 12, habitId: 'hab_meditation' },
+        { id: 'rs_3', title: 'Review top 3 priorities for today', time: '07:25', durationMinutes: 10 },
+        { id: 'rs_4', title: 'Sunlight walk or light mobility', time: '07:40', durationMinutes: 20, habitId: 'hab_walk' },
+      ],
+      completions: {
+        [todayKey]: ['rs_1', 'rs_2'],
+        [addDays(todayKey, -1)]: ['rs_1', 'rs_2', 'rs_3', 'rs_4'],
+      },
+    },
+    {
+      id: 'rt_evening',
+      name: 'Evening Wind-Down',
+      kind: 'evening',
+      description: 'Clear tomorrow’s workspace and transition away from screens.',
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      createdAt: isoNow,
+      steps: [
+        { id: 're_1', title: 'Log daily habits and brief reflection', time: '20:45', durationMinutes: 10 },
+        { id: 're_2', title: 'Prepare desk and tomorrow’s focus task', time: '21:00', durationMinutes: 10 },
+        { id: 're_3', title: 'Read 25 pages in quiet lighting', time: '21:15', durationMinutes: 35, habitId: 'hab_reading' },
+      ],
+      completions: {
+        [addDays(todayKey, -1)]: ['re_1', 're_2', 're_3'],
+      },
+    },
+    {
+      id: 'rt_deepwork',
+      name: 'Deep Work Sprint',
+      kind: 'work',
+      description: 'High-output morning block with zero notifications.',
+      daysOfWeek: [1, 2, 3, 4, 5],
+      createdAt: isoNow,
+      steps: [
+        { id: 'rw_1', title: 'Close messaging tabs and enable focus timer', time: '09:00', durationMinutes: 5 },
+        { id: 'rw_2', title: 'Core analytical or creative build session', time: '09:05', durationMinutes: 90, habitId: 'hab_deepwork' },
+        { id: 'rw_3', title: 'Capture next-step handoff notes', time: '10:35', durationMinutes: 10 },
+      ],
+      completions: {
+        [todayKey]: ['rw_1', 'rw_2'],
+      },
+    },
+  ];
+
+  const challenges: Challenge[] = [
+    {
+      id: 'ch_21reading',
+      title: '21-Day Screen-Free Reading',
+      description: 'Read at least 20 pages of a physical book every night before sleep.',
+      category: 'Learning',
+      durationDays: 21,
+      startDate: addDays(todayKey, -12),
+      dailyRequirement: '20+ pages before 22:30',
+      completedDates: [
+        addDays(todayKey, -12),
+        addDays(todayKey, -11),
+        addDays(todayKey, -10),
+        addDays(todayKey, -9),
+        addDays(todayKey, -8),
+        addDays(todayKey, -6),
