@@ -497,3 +497,252 @@ export function calculateChallengeProgress(challenge: Challenge, todayKey: strin
   const validDates = new Set<string>();
   const endDate = addDays(challenge.startDate, challenge.durationDays - 1);
   for (const d of challenge.completedDates) {
+    if (d >= challenge.startDate && d <= endDate) {
+      validDates.add(d);
+    }
+  }
+  const completedCount = validDates.size;
+  const percentage =
+    challenge.durationDays > 0
+      ? Math.min(100, Math.round((completedCount / challenge.durationDays) * 100))
+      : 0;
+  const elapsed = Math.max(0, Math.min(challenge.durationDays, diffDays(challenge.startDate, todayKey) + 1));
+  const isCompleted = completedCount >= challenge.durationDays;
+
+  return {
+    completedCount,
+    percentage,
+    elapsed,
+    endDate,
+    isCompleted,
+  };
+}
+
+export interface AnalyticsBundle {
+  dailySeries: { date: string; label: string; percentage: number; completed: number; scheduled: number }[];
+  weeklySeries: { weekStart: string; label: string; percentage: number; completed: number; scheduled: number }[];
+  monthlySeries: { monthKey: string; label: string; percentage: number; completed: number; scheduled: number }[];
+  categoryStats: { category: string; habitCount: number; averageCompletion: number; totalCompletions: number }[];
+  habitComparisons: {
+    habit: Habit;
+    stats: HabitStreakStats;
+  }[];
+  overallConsistency: number;
+  totalCompletionsAllTime: number;
+  bestStreakOverall: number;
+  activeDaysCount: number;
+}
+
+export function computeAnalytics(
+  habits: Habit[],
+  logs: HabitLog[],
+  todayKey: string = getTodayKey(),
+  weekStart: 0 | 1 = 1,
+  rangeDays = 30
+): AnalyticsBundle {
+  const activeHabits = habits.filter((h) => !h.archived);
+
+  // Daily series for last `rangeDays`
+  const dailySeries = Array.from({ length: rangeDays }, (_, idx) => {
+    const dk = addDays(todayKey, -(rangeDays - 1 - idx));
+    const summary = calculateDailySummary(activeHabits, logs, dk);
+    const dt = parseDateKey(dk);
+    const label = `${dt.toLocaleString('en-US', { month: 'short' })} ${dt.getDate()}`;
+    return {
+      date: dk,
+      label,
+      percentage: summary.completionPercentage,
+      completed: summary.completedCount,
+      scheduled: summary.scheduledCount,
+    };
+  });
+
+  // Weekly series for last 8 weeks
+  const currentWeekStart = getStartOfWeek(todayKey, weekStart);
+  const weeklySeries = Array.from({ length: 8 }, (_, idx) => {
+    const ws = addDays(currentWeekStart, -(7 - idx) * 7);
+    let scheduled = 0;
+    let completed = 0;
+    for (let d = 0; d < 7; d++) {
+      const dk = addDays(ws, d);
+      if (dk > todayKey) continue;
+      const sum = calculateDailySummary(activeHabits, logs, dk);
+      scheduled += sum.scheduledCount;
+      completed += sum.completedCount;
+    }
+    const dt = parseDateKey(ws);
+    return {
+      weekStart: ws,
+      label: `${dt.toLocaleString('en-US', { month: 'short' })} ${dt.getDate()}`,
+      percentage: scheduled > 0 ? Math.round((completed / scheduled) * 100) : 0,
+      completed,
+      scheduled,
+    };
+  });
+
+  // Monthly series for last 6 months
+  const todayDt = parseDateKey(todayKey);
+  const monthlySeries = Array.from({ length: 6 }, (_, idx) => {
+    const dt = new Date(todayDt.getFullYear(), todayDt.getMonth() - (5 - idx), 1);
+    const y = dt.getFullYear();
+    const m = dt.getMonth();
+    const monthDates = getMonthDates(y, m).filter((dk) => dk <= todayKey);
+    let scheduled = 0;
+    let completed = 0;
+    for (const dk of monthDates) {
+      const sum = calculateDailySummary(activeHabits, logs, dk);
+      scheduled += sum.scheduledCount;
+      completed += sum.completedCount;
+    }
+    return {
+      monthKey: `${y}-${String(m + 1).padStart(2, '0')}`,
+      label: dt.toLocaleString('en-US', { month: 'short', year: '2-digit' }),
+      percentage: scheduled > 0 ? Math.round((completed / scheduled) * 100) : 0,
+      completed,
+      scheduled,
+    };
+  });
+
+  // Per-habit stats
+  const habitComparisons = activeHabits
+    .map((habit) => ({
+      habit,
+      stats: calculateHabitStats(habit, logs, todayKey, weekStart),
+    }))
+    .sort((a, b) => b.stats.consistencyScore - a.stats.consistencyScore);
+
+  // Category aggregation
+  const catMap = new Map<string, { habitCount: number; rateSum: number; totalCompletions: number }>();
+  for (const item of habitComparisons) {
+    const existing = catMap.get(item.habit.category) ?? {
+      habitCount: 0,
+      rateSum: 0,
+      totalCompletions: 0,
+    };
+    existing.habitCount += 1;
+    existing.rateSum += item.stats.monthlyConsistency;
+    existing.totalCompletions += item.stats.totalCompletions;
+    catMap.set(item.habit.category, existing);
+  }
+  const categoryStats = Array.from(catMap.entries())
+    .map(([category, agg]) => ({
+      category,
+      habitCount: agg.habitCount,
+      averageCompletion: agg.habitCount > 0 ? Math.round(agg.rateSum / agg.habitCount) : 0,
+      totalCompletions: agg.totalCompletions,
+    }))
+    .sort((a, b) => b.averageCompletion - a.averageCompletion);
+
+  const overallConsistency =
+    habitComparisons.length > 0
+      ? Math.round(
+          habitComparisons.reduce((acc, item) => acc + item.stats.consistencyScore, 0) /
+            habitComparisons.length
+        )
+      : 0;
+
+  const totalCompletionsAllTime = habitComparisons.reduce(
+    (acc, item) => acc + item.stats.totalCompletions,
+    0
+  );
+  const bestStreakOverall = habitComparisons.reduce(
+    (acc, item) => Math.max(acc, item.stats.longestStreak),
+    0
+  );
+
+  const activeDaysSet = new Set<string>();
+  for (const l of logs) {
+    if (l.completed || l.value > 0) activeDaysSet.add(l.date);
+  }
+
+  return {
+    dailySeries,
+    weeklySeries,
+    monthlySeries,
+    categoryStats,
+    habitComparisons,
+    overallConsistency,
+    totalCompletionsAllTime,
+    bestStreakOverall,
+    activeDaysCount: activeDaysSet.size,
+  };
+}
+
+/**
+ * Validate and sanitize imported or loaded store payload for local storage integrity checks.
+ */
+export function validateStoreIntegrity(raw: unknown): {
+  valid: boolean;
+  errors: string[];
+  summary: {
+    habits: number;
+    logs: number;
+    goals: number;
+    routines: number;
+    challenges: number;
+    journal: number;
+    timerSessions: number;
+    reminders: number;
+  };
+} {
+  const errors: string[] = [];
+  if (!raw || typeof raw !== 'object') {
+    return {
+      valid: false,
+      errors: ['Store payload is not a JSON object.'],
+      summary: { habits: 0, logs: 0, goals: 0, routines: 0, challenges: 0, journal: 0, timerSessions: 0, reminders: 0 },
+    };
+  }
+
+  const data = raw as Partial<HabitForgeStore>;
+  if (!data.settings || typeof data.settings !== 'object') errors.push('Missing settings object.');
+  if (!Array.isArray(data.habits)) errors.push('Missing habits array.');
+  if (!Array.isArray(data.logs)) errors.push('Missing logs array.');
+  if (!Array.isArray(data.goals)) errors.push('Missing goals array.');
+  if (!Array.isArray(data.routines)) errors.push('Missing routines array.');
+  if (!Array.isArray(data.challenges)) errors.push('Missing challenges array.');
+  if (!Array.isArray(data.journal)) errors.push('Missing journal array.');
+
+  const habitIds = new Set<string>();
+  if (Array.isArray(data.habits)) {
+    for (const h of data.habits) {
+      if (!h.id || !h.name) errors.push('Found habit without id or name.');
+      if (habitIds.has(h.id)) errors.push(`Duplicate habit ID detected: ${h.id}`);
+      habitIds.add(h.id);
+    }
+  }
+
+  if (Array.isArray(data.logs)) {
+    for (const l of data.logs) {
+      if (!l.habitId || !/^\d{4}-\d{2}-\d{2}$/.test(l.date)) {
+        errors.push(`Invalid log date or habitId on log ${l.id ?? 'unknown'}`);
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    summary: {
+      habits: Array.isArray(data.habits) ? data.habits.length : 0,
+      logs: Array.isArray(data.logs) ? data.logs.length : 0,
+      goals: Array.isArray(data.goals) ? data.goals.length : 0,
+      routines: Array.isArray(data.routines) ? data.routines.length : 0,
+      challenges: Array.isArray(data.challenges) ? data.challenges.length : 0,
+      journal: Array.isArray(data.journal) ? data.journal.length : 0,
+      timerSessions: Array.isArray(data.timerSessions) ? data.timerSessions.length : 0,
+      reminders: Array.isArray(data.reminders) ? data.reminders.length : 0,
+    },
+  };
+}
+
+export function buildCsvFromRows(headers: string[], rows: (string | number | boolean)[][]): string {
+  const escape = (val: string | number | boolean) => {
+    const s = String(val ?? '');
+    if (/[",\n]/.test(s)) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+  return [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+}
