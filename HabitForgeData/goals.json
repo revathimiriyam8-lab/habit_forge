@@ -96,3 +96,101 @@
     "priority": "high",
     "status": "active",
     "startDate": "2026-10-23",
+    "deadline": "2027-01-04",
+    "measurementMode": "target",
+    "currentValue": 78,
+    "targetValue": 120,
+    "unit": "km",
+    "linkedHabitIds": [
+      "hab_strength",
+      "hab_walk"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z",
+    "milestones": [
+      {
+        "id": "ms_run1",
+        "title": "Reach 60 km cumulative base",
+        "dueDate": "2026-12-02",
+        "completed": true,
+        "tasks": [
+          {
+            "id": "tr_1",
+            "title": "Log 3 structured sessions weekly",
+            "kind": "weekly_target",
+            "completed": true
+          }
+        ]
+      },
+      {
+        "id": "ms_run2",
+        "title": "Complete 15 km long steady run",
+        "dueDate": "2026-12-25",
+        "completed": false,
+        "tasks": [
+          {
+            "id": "tr_2",
+            "title": "Mobility warm-up before every session",
+            "kind": "daily_action",
+            "completed": false
+          },
+          {
+            "id": "tr_3",
+            "title": "Tempo checkpoint test",
+            "kind": "checkpoint",
+            "completed": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "goal_emergency",
+    "title": "Build 6-Month Calm Reserve Fund",
+    "description": "Automate monthly transfers and trim unused recurring expenses.",
+    "category": "Finance",
+    "priority": "medium",
+    "status": "active",
+    "startDate": "2026-10-23",
+    "deadline": "2027-02-20",
+    "measurementMode": "target",
+    "currentValue": 4200,
+    "targetValue": 6000,
+    "unit": "USD",
+    "linkedHabitIds": [
+      "hab_budget"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z",
+    "milestones": [
+      {
+        "id": "ms_fin1",
+        "title": "Audit all subscriptions and set weekly caps",
+        "dueDate": "2026-11-25",
+        "completed": true,
+        "tasks": [
+          {
+            "id": "tf_1",
+            "title": "Cancel dormant accounts",
+            "kind": "task",
+            "completed": true
+          }
+        ]
+      },
+      {
+        "id": "ms_fin2",
+        "title": "Hit $5,000 checkpoint",
+        "dueDate": "2027-01-11",
+        "completed": false,
+        "tasks": [
+          {
+            "id": "tf_2",
+            "title": "Weekly Sunday ledger review",
+            "kind": "weekly_target",
+            "completed": false
+          }
+        ]
+      }
+    ]
+  }
+]
