@@ -1,0 +1,144 @@
+[
+  {
+    "id": "rt_morning",
+    "name": "Calm Morning Launch",
+    "kind": "morning",
+    "description": "Structured 60-minute screen-free sequence to start the day grounded.",
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "steps": [
+      {
+        "id": "rs_1",
+        "title": "Hydrate with 2 glasses of water",
+        "time": "07:00",
+        "durationMinutes": 5,
+        "habitId": "hab_hydration"
+      },
+      {
+        "id": "rs_2",
+        "title": "Seated mindful breathing",
+        "time": "07:10",
+        "durationMinutes": 12,
+        "habitId": "hab_meditation"
+      },
+      {
+        "id": "rs_3",
+        "title": "Review top 3 priorities for today",
+        "time": "07:25",
+        "durationMinutes": 10
+      },
+      {
+        "id": "rs_4",
+        "title": "Sunlight walk or light mobility",
+        "time": "07:40",
+        "durationMinutes": 20,
+        "habitId": "hab_walk"
+      }
+    ],
+    "completions": {
+      "2026-12-07": [
+        "rs_1",
+        "rs_2"
+      ],
+      "2026-12-06": [
+        "rs_1",
+        "rs_2",
+        "rs_3",
+        "rs_4"
+      ]
+    }
+  },
+  {
+    "id": "rt_evening",
+    "name": "Evening Wind-Down",
+    "kind": "evening",
+    "description": "Clear tomorrow’s workspace and transition away from screens.",
+    "daysOfWeek": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "steps": [
+      {
+        "id": "re_1",
+        "title": "Log daily habits and brief reflection",
+        "time": "20:45",
+        "durationMinutes": 10
+      },
+      {
+        "id": "re_2",
+        "title": "Prepare desk and tomorrow’s focus task",
+        "time": "21:00",
+        "durationMinutes": 10
+      },
+      {
+        "id": "re_3",
+        "title": "Read 25 pages in quiet lighting",
+        "time": "21:15",
+        "durationMinutes": 35,
+        "habitId": "hab_reading"
+      }
+    ],
+    "completions": {
+      "2026-12-06": [
+        "re_1",
+        "re_2",
+        "re_3"
+      ]
+    }
+  },
+  {
+    "id": "rt_deepwork",
+    "name": "Deep Work Sprint",
+    "kind": "work",
+    "description": "High-output morning block with zero notifications.",
+    "daysOfWeek": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "steps": [
+      {
+        "id": "rw_1",
+        "title": "Close messaging tabs and enable focus timer",
+        "time": "09:00",
+        "durationMinutes": 5
+      },
+      {
+        "id": "rw_2",
+        "title": "Core analytical or creative build session",
+        "time": "09:05",
+        "durationMinutes": 90,
+        "habitId": "hab_deepwork"
+      },
+      {
+        "id": "rw_3",
+        "title": "Capture next-step handoff notes",
+        "time": "10:35",
+        "durationMinutes": 10
+      }
+    ],
+    "completions": {
+      "2026-12-07": [
+        "rw_1",
+        "rw_2"
+      ]
+    }
+  }
+]
