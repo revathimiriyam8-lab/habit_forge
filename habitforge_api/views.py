@@ -419,3 +419,423 @@ def habit_log_upsert_view(request: HttpRequest, habit_id: str) -> JsonResponse:
     date_key = data["date"]
     existing_idx = next(
         (i for i, l in enumerate(store["logs"]) if l.get("habitId") == habit_id and l.get("date") == date_key),
+        None,
+    )
+    existing = store["logs"][existing_idx] if existing_idx is not None else None
+
+    target_val = max(float(habit.get("targetValue") or 1), 0.0001)
+    if "value" in data and data["value"] is not None:
+        next_val = max(0.0, float(data["value"]))
+    elif existing is not None:
+        next_val = float(existing.get("value") or 0)
+    else:
+        next_val = target_val if data.get("completed") else 0.0
+
+    if float(next_val).is_integer():
+        next_val_clean: Any = int(next_val)
+    else:
+        next_val_clean = round(next_val, 2)
+
+    if "completed" in data and data["completed"] is not None:
+        next_completed = bool(data["completed"])
+    elif habit.get("trackingType") == "boolean":
+        next_completed = next_val > 0
+    else:
+        next_completed = next_val >= target_val
+
+    next_note = data["note"] if "note" in data and data["note"] is not None else (existing.get("note", "") if existing else "")
+
+    log_record = {
+        "id": existing["id"] if existing else generate_id("log"),
+        "habitId": habit_id,
+        "date": date_key,
+        "completed": next_completed,
+        "value": next_val_clean,
+        "note": next_note,
+        "updatedAt": _now_iso(),
+    }
+
+    if existing_idx is not None:
+        store["logs"][existing_idx] = log_record
+    else:
+        store["logs"].append(log_record)
+
+    prev_done = bool(existing.get("completed")) if existing else False
+    if "completed" in data and next_completed != prev_done:
+        detail = (
+            f"Date: {date_key}"
+            if habit.get("trackingType") == "boolean"
+            else f"{next_val_clean}/{habit.get('targetValue')} {habit.get('unit')} · {date_key}"
+        )
+        _append_activity(
+            store,
+            "habit",
+            f"{'Completed' if next_completed else 'Undid'} {habit['name']}",
+            detail,
+        )
+
+    storage.write_store(store)
+    daily_summary = calculate_daily_summary(store["habits"], store["logs"], date_key)
+    return JsonResponse(
+        {
+            "ok": True,
+            "log": log_record,
+            "dailySummary": daily_summary,
+            "activities": store["activities"],
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Module 4 & 5: Calendar & Streaks
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def streaks_view(request: HttpRequest) -> JsonResponse:
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    storage = get_storage()
+    store = storage.load_store()
+    today = request.GET.get("today") or get_today_key()
+    if not is_valid_date_key(today):
+        return JsonResponse({"error": "Invalid today query parameter (YYYY-MM-DD)."}, status=400)
+    week_start = int(store["settings"].get("weekStart", 1))
+    active = [h for h in store["habits"] if not h.get("archived")]
+    stats = [
+        {"habit": h, "stats": calculate_habit_stats(h, store["logs"], today, week_start)}
+        for h in active
+    ]
+    return JsonResponse({"today": today, "streaks": stats})
+
+
+# ---------------------------------------------------------------------------
+# Module 6 & 7: Goals & Breakdown Studio
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def goals_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        today = get_today_key()
+        enriched = [
+            {**g, "progress": calculate_goal_progress(g, today)} for g in store["goals"]
+        ]
+        return JsonResponse({"goals": enriched})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_goal_payload(data, partial=False)
+        if not valid:
+            return JsonResponse({"error": "Invalid goal payload.", "details": errors}, status=400)
+
+        now = _now_iso()
+        goal = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("goal"),
+            "title": data["title"].strip(),
+            "description": str(data.get("description") or "").strip(),
+            "category": str(data.get("category") or "Personal growth").strip(),
+            "priority": data.get("priority") or "medium",
+            "status": data.get("status") or "active",
+            "startDate": data.get("startDate") or get_today_key(),
+            "deadline": data["deadline"],
+            "measurementMode": data.get("measurementMode") or "milestones",
+            "currentValue": float(data.get("currentValue") or 0),
+            "targetValue": max(1, float(data.get("targetValue") or 100)),
+            "unit": str(data.get("unit") or "units").strip(),
+            "milestones": data.get("milestones") or [],
+            "linkedHabitIds": data.get("linkedHabitIds") or [],
+            "createdAt": now,
+            "updatedAt": now,
+        }
+        store["goals"].insert(0, goal)
+        _append_activity(store, "goal", f'Created goal "{goal["title"]}"', f'Due {goal["deadline"]}')
+        storage.write_store(store)
+        return JsonResponse(
+            {
+                "ok": True,
+                "goal": goal,
+                "progress": calculate_goal_progress(goal),
+                "activities": store["activities"],
+            },
+            status=201,
+        )
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def goal_detail_view(request: HttpRequest, goal_id: str) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, g in enumerate(store["goals"]) if g["id"] == goal_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Goal not found."}, status=404)
+
+    if request.method == "GET":
+        goal = store["goals"][idx]
+        return JsonResponse({"goal": goal, "progress": calculate_goal_progress(goal)})
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_goal_payload(data, partial=True)
+        if not valid:
+            return JsonResponse({"error": "Invalid goal update.", "details": errors}, status=400)
+
+        existing = store["goals"][idx]
+        goal = dict(existing)
+        for field in (
+            "title",
+            "description",
+            "category",
+            "priority",
+            "status",
+            "deadline",
+            "startDate",
+            "measurementMode",
+            "currentValue",
+            "targetValue",
+            "unit",
+            "milestones",
+            "linkedHabitIds",
+        ):
+            if field in data:
+                goal[field] = data[field]
+        goal["updatedAt"] = _now_iso()
+        store["goals"][idx] = goal
+
+        if existing.get("status") != "completed" and goal.get("status") == "completed":
+            _append_activity(store, "goal", f'Achieved goal "{goal["title"]}"', goal["category"])
+
+        storage.write_store(store)
+        return JsonResponse(
+            {
+                "ok": True,
+                "goal": goal,
+                "progress": calculate_goal_progress(goal),
+                "activities": store["activities"],
+            }
+        )
+
+    if request.method == "DELETE":
+        store["goals"].pop(idx)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "deletedId": goal_id})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+# ---------------------------------------------------------------------------
+# Module 8: Routines
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def routines_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        return JsonResponse({"routines": store["routines"]})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_routine_payload(data, partial=False)
+        if not valid:
+            return JsonResponse({"error": "Invalid routine payload.", "details": errors}, status=400)
+
+        routine = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("rt"),
+            "name": data["name"].strip(),
+            "kind": data.get("kind") or "custom",
+            "description": str(data.get("description") or "").strip(),
+            "daysOfWeek": data.get("daysOfWeek") or [0, 1, 2, 3, 4, 5, 6],
+            "steps": data.get("steps") or [],
+            "completions": {},
+            "createdAt": _now_iso(),
+        }
+        store["routines"].append(routine)
+        _append_activity(
+            store, "routine", f'Created routine "{routine["name"]}"', f'{len(routine["steps"])} steps'
+        )
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "routine": routine, "activities": store["activities"]}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def routine_detail_view(request: HttpRequest, routine_id: str) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, r in enumerate(store["routines"]) if r["id"] == routine_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Routine not found."}, status=404)
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_routine_payload(data, partial=True)
+        if not valid:
+            return JsonResponse({"error": "Invalid routine update.", "details": errors}, status=400)
+
+        rt = dict(store["routines"][idx])
+        for field in ("name", "kind", "description", "daysOfWeek", "steps", "completions"):
+            if field in data:
+                rt[field] = data[field]
+        store["routines"][idx] = rt
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "routine": rt})
+
+    if request.method == "DELETE":
+        store["routines"].pop(idx)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "deletedId": routine_id})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def routine_toggle_step_view(request: HttpRequest, routine_id: str) -> JsonResponse:
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, r in enumerate(store["routines"]) if r["id"] == routine_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Routine not found."}, status=404)
+
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    step_id = data.get("stepId")
+    date_key = data.get("date")
+    if not isinstance(step_id, str) or not step_id or not is_valid_date_key(date_key):
+        return JsonResponse({"error": "stepId and valid YYYY-MM-DD date are required."}, status=400)
+
+    rt = dict(store["routines"][idx])
+    completions = dict(rt.get("completions") or {})
+    done_list = list(completions.get(date_key) or [])
+    adding = step_id not in done_list
+    if adding:
+        done_list.append(step_id)
+    else:
+        done_list = [s for s in done_list if s != step_id]
+    completions[date_key] = done_list
+    rt["completions"] = completions
+    store["routines"][idx] = rt
+
+    # Sync linked boolean habit when step is checked
+    step = next((s for s in rt.get("steps") or [] if s.get("id") == step_id), None)
+    if adding and step and step.get("habitId"):
+        linked = next((h for h in store["habits"] if h["id"] == step["habitId"]), None)
+        if linked and linked.get("trackingType") == "boolean":
+            l_idx = next(
+                (i for i, l in enumerate(store["logs"]) if l["habitId"] == linked["id"] and l["date"] == date_key),
+                None,
+            )
+            entry = {
+                "id": store["logs"][l_idx]["id"] if l_idx is not None else generate_id("log"),
+                "habitId": linked["id"],
+                "date": date_key,
+                "completed": True,
+                "value": 1,
+                "note": store["logs"][l_idx].get("note", "") if l_idx is not None else f"Completed via {rt['name']}",
+                "updatedAt": _now_iso(),
+            }
+            if l_idx is not None:
+                store["logs"][l_idx] = entry
+            else:
+                store["logs"].append(entry)
+
+    storage.write_store(store)
+    return JsonResponse({"ok": True, "routine": rt, "logs": store["logs"]})
+
+
+# ---------------------------------------------------------------------------
+# Module 11: Challenges
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def challenges_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        enriched = [
+            {**c, "progress": calculate_challenge_progress(c)} for c in store["challenges"]
+        ]
+        return JsonResponse({"challenges": enriched})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_challenge_payload(data, partial=False)
+        if not valid:
+            return JsonResponse({"error": "Invalid challenge payload.", "details": errors}, status=400)
+
+        ch = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("ch"),
+            "title": data["title"].strip(),
+            "description": str(data.get("description") or "").strip(),
+            "category": str(data.get("category") or "Personal growth").strip(),
+            "durationDays": int(data["durationDays"]),
+            "startDate": data["startDate"],
+            "dailyRequirement": str(data.get("dailyRequirement") or "Complete daily commitment").strip(),
+            "completedDates": [],
+            "archived": False,
+            "createdAt": _now_iso(),
+        }
+        store["challenges"].insert(0, ch)
+        _append_activity(
+            store, "challenge", f'Started "{ch["title"]}"', f'{ch["durationDays"]}-day challenge'
+        )
+        storage.write_store(store)
+        return JsonResponse(
+            {
+                "ok": True,
+                "challenge": ch,
+                "progress": calculate_challenge_progress(ch),
+                "activities": store["activities"],
+            },
+            status=201,
+        )
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def challenge_detail_view(request: HttpRequest, challenge_id: str) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, c in enumerate(store["challenges"]) if c["id"] == challenge_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Challenge not found."}, status=404)
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_challenge_payload(data, partial=True)
+        if not valid:
+            return JsonResponse({"error": "Invalid challenge update.", "details": errors}, status=400)
+        ch = dict(store["challenges"][idx])
+        for field in ("title", "description", "category", "durationDays", "startDate", "dailyRequirement", "archived"):
+            if field in data:
+                ch[field] = data[field]
+        store["challenges"][idx] = ch
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "challenge": ch})
+
+    if request.method == "DELETE":
+        store["challenges"].pop(idx)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "deletedId": challenge_id})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
