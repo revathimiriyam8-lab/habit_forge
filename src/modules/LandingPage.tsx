@@ -223,3 +223,228 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Hero Split: Flush edge-to-edge, zero horizontal gap left-to-right */}
+      <section
+        id="system"
+        className="w-full grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch border-b border-[#493B54]/14 dark:border-[#BCA9DC]/16"
+      >
+        <div className="lg:col-span-6 flex flex-col justify-between p-8 sm:p-12 lg:p-16 xl:p-20 bg-[#FFF9F0] dark:bg-[#1C1821] lg:border-r border-[#493B54]/14 dark:border-[#BCA9DC]/16">
+          <div>
+            <div className="text-xs font-medium text-[#493B54]/75 dark:text-[#BCA9DC]/85 flex items-center gap-2 flex-wrap">
+              <span>Offline-First Productivity System</span>
+              <span aria-hidden="true">·</span>
+              <span>Zero Database</span>
+              <span aria-hidden="true">·</span>
+              <span>Local JSON Persistence</span>
+            </div>
+
+            <h1 className="mt-6 font-display font-bold tracking-tight text-[#302B34] dark:text-[#FFF9F0] leading-[1.08] text-[clamp(2.35rem,4vw,3.75rem)] max-w-2xl">
+              Build durable daily habits and measurable goals in one calm local workspace.
+            </h1>
+
+            <p className="mt-6 text-base leading-relaxed text-[#302B34]/80 dark:text-[#E9E1F5]/80 max-w-xl">
+              HabitForge unites daily habit check-ins, rest-day aware streak tracking, goal milestone breakdowns, timed routines, focus sessions, and deterministic analytics—stored entirely on your own machine in readable JSON files.
+            </p>
+
+            <div className="mt-9 flex items-center gap-5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setActiveRoute('dashboard')}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium bg-[#493B54] text-[#FFF9F0] hover:bg-[#302B34] dark:bg-[#BCA9DC] dark:text-[#1C1821] dark:hover:bg-[#E9E1F5] transition-colors whitespace-nowrap shrink-0"
+              >
+                Enter Personal Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveRoute('analytics')}
+                className="text-sm font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              >
+                Inspect Progress Analytics
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-12 pt-6 border-t border-[#493B54]/12 dark:border-[#BCA9DC]/14 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 flex items-center gap-3 flex-wrap">
+            <span>15 Integrated Modules</span>
+            <span aria-hidden="true">·</span>
+            <span>Django &amp; Flask Local Engine</span>
+            <span aria-hidden="true">·</span>
+            <span>CSV &amp; JSON Export</span>
+          </div>
+        </div>
+
+        {/* Right Hero Carrier: Full-bleed edge-to-edge photograph with zero side gap */}
+        <div className="lg:col-span-6 relative min-h-[340px] sm:min-h-[440px] lg:min-h-[580px] bg-[#E9E1F5] dark:bg-[#282130] overflow-hidden">
+          {!heroImgBroken ? (
+            <img
+              src={HERO_IMG}
+              alt="Minimalist morning desk with linen habit journal, dark plum mug, and lavender stems in natural light"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroImgBroken(true)}
+              className="w-full h-full object-cover block"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center p-12 bg-gradient-to-br from-[#E9E1F5] via-[#FFF9F0] to-[#F3DCE8] dark:from-[#2B2336] dark:via-[#1C1821] dark:to-[#322434]">
+              <div className="text-center">
+                <div className="font-display text-2xl font-bold text-[#493B54] dark:text-[#E9E1F5]">
+                  HabitForge
+                </div>
+                <p className="text-sm text-[#493B54]/70 dark:text-[#BCA9DC]/80 mt-1">
+                  Calm daily rhythm &amp; local goal tracking
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Full-Width 4-Column Live Metrics Strip (zero left/right gaps, live data from store) */}
+      <section className="w-full grid grid-cols-2 lg:grid-cols-4 gap-0 border-b border-[#493B54]/14 dark:border-[#BCA9DC]/16 bg-white dark:bg-[#231E2A]">
+        <button
+          type="button"
+          onClick={() => setActiveRoute('tracker')}
+          className="text-left p-6 sm:p-8 border-b lg:border-b-0 border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14 hover:bg-[#E9E1F5]/35 dark:hover:bg-[#2D2537] transition-colors"
+        >
+          <div className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">Today’s Completion</div>
+          <div className="mt-2 font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+            {todaySummary.completionPercentage}%
+          </div>
+          <div className="mt-1.5 text-xs font-mono tabular-nums text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            {todaySummary.completedCount} of {todaySummary.scheduledCount} scheduled done
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveRoute('builder')}
+          className="text-left p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14 hover:bg-[#E9E1F5]/35 dark:hover:bg-[#2D2537] transition-colors"
+        >
+          <div className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">Active Habits Tracked</div>
+          <div className="mt-2 font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+            {activeHabits.length}
+          </div>
+          <div className="mt-1.5 text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Custom schedules &amp; rest days
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveRoute('streaks')}
+          className="text-left p-6 sm:p-8 border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14 hover:bg-[#E9E1F5]/35 dark:hover:bg-[#2D2537] transition-colors"
+        >
+          <div className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">Leading Active Streak</div>
+          <div className="mt-2 font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+            {topStreak}
+          </div>
+          <div className="mt-1.5 text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Computed deterministically
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveRoute('goals')}
+          className="text-left p-6 sm:p-8 hover:bg-[#E9E1F5]/35 dark:hover:bg-[#2D2537] transition-colors"
+        >
+          <div className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">Active Goals</div>
+          <div className="mt-2 font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+            {activeGoalsCount}
+          </div>
+          <div className="mt-1.5 text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Milestones &amp; daily actions
+          </div>
+        </button>
+      </section>
+
+      {/* Capabilities Asymmetric Bento Grid: Full-bleed edge-to-edge, zero outer/inner gaps */}
+      <section id="capabilities" className="w-full border-b border-[#493B54]/14 dark:border-[#BCA9DC]/16">
+        <div className="w-full px-8 sm:px-12 lg:px-16 py-12 bg-[#FFF9F0] dark:bg-[#1C1821] border-b border-[#493B54]/12 dark:border-[#BCA9DC]/14 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="text-xs font-medium text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+              Complete Productivity Architecture
+            </div>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#302B34] dark:text-[#FFF9F0]">
+              Every module wired to live calculations and local JSON files
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveRoute('builder')}
+            className="text-sm font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+          >
+            Create a habit now
+          </button>
+        </div>
+
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-0">
+          {CAPABILITIES.map((cap, idx) => {
+            const isLeftEdge = idx % 2 === 0;
+            const isBottomRow = idx >= CAPABILITIES.length - 2;
+            return (
+              <div
+                key={cap.num}
+                onClick={() => setActiveRoute(cap.route)}
+                className={`${cap.span} ${cap.surface} p-8 sm:p-12 lg:p-14 flex flex-col justify-between gap-8 cursor-pointer hover:bg-[#E9E1F5]/25 dark:hover:bg-[#2C2436] transition-colors ${
+                  isLeftEdge ? 'lg:border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14' : ''
+                } ${!isBottomRow ? 'border-b border-[#493B54]/12 dark:border-[#BCA9DC]/14' : 'border-b lg:border-b-0 border-[#493B54]/12 dark:border-[#BCA9DC]/14 last:border-b-0'}`}
+              >
+                <div>
+                  <div className="font-mono text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+                    {cap.num}
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#302B34]/75 dark:text-[#E9E1F5]/75 max-w-xl">
+                    {cap.summary}
+                  </p>
+                </div>
+
+                <div className="pt-5 border-t border-[#493B54]/10 dark:border-[#BCA9DC]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+                    {cap.detail}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveRoute(cap.route);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#493B54] dark:text-[#BCA9DC] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  >
+                    {cap.cta}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Live Interactive Split Section: Flush edge-to-edge photo + live check-in & 7-day SVG preview */}
+      <section
+        id="live-preview"
+        className="w-full grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch border-b border-[#493B54]/14 dark:border-[#BCA9DC]/16"
+      >
+        <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-[520px] bg-[#E9E1F5] dark:bg-[#282130] lg:border-r border-[#493B54]/14 dark:border-[#BCA9DC]/16 overflow-hidden">
+          {!studioImgBroken ? (
+            <img
+              src={STUDIO_IMG}
+              alt="Calm oak study nook with warm cream walls, muted lavender ceramics, brass desk timer, and linen journal"
+              referrerPolicy="no-referrer"
+              onError={() => setStudioImgBroken(true)}
+              className="w-full h-full object-cover block"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center p-12 bg-[#E9E1F5] dark:bg-[#282130]">
+              <span className="font-display text-lg text-[#493B54] dark:text-[#E9E1F5]">
+                Quiet Daily Systems
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-6 p-8 sm:p-12 lg:p-16 bg-white dark:bg-[#231E2A] flex flex-col justify-between gap-8">
+          <div>
