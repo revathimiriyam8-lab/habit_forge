@@ -152,3 +152,157 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 const active = activeRoute === item.id;
                 return (
                   <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleNav(item.id)}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 whitespace-nowrap ${
+                        active
+                          ? 'bg-[#E9E1F5] text-[#493B54] dark:bg-[#3A3045] dark:text-[#FFF9F0]'
+                          : 'text-[#302B34]/80 dark:text-[#E9E1F5]/75 hover:bg-[#E9E1F5]/50 dark:hover:bg-[#2F2838] hover:text-[#302B34] dark:hover:text-[#FFF9F0]'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active
+                            ? 'text-[#493B54] dark:text-[#BCA9DC]'
+                            : 'text-[#493B54]/60 dark:text-[#BCA9DC]/60'
+                        }`}
+                      />
+                      <span className="truncate">{item.title}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom Theme Toggle, User Account & Sign Out Footer */}
+      <div className="border-t border-[#493B54]/10 dark:border-[#BCA9DC]/12 px-4 py-3.5 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-[#302B34] dark:text-[#FFF9F0] truncate">
+            {currentUser?.name || store.settings.userName || 'Personal Workspace'}
+          </div>
+          <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 truncate">
+            {currentUser?.email || 'Local JSON storage'}
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => updateSettings({ theme: isDark ? 'light' : 'dark' })}
+            className="p-2 rounded-lg border border-[#493B54]/15 dark:border-[#BCA9DC]/20 text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#E9E1F5]/60 dark:hover:bg-[#3A3045] transition-colors"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => logoutAccount()}
+            className="p-2 rounded-lg border border-[#493B54]/15 dark:border-[#BCA9DC]/20 text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#F3DCE8]/70 dark:hover:bg-[#3A3045] transition-colors"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#F4EFFA]">
+      {/* Desktop Fixed Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-[#231E2A] border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14 z-20">
+        {renderSidebarContent()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#302B34]/40 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#231E2A] border-r border-[#493B54]/15 dark:border-[#BCA9DC]/15 shadow-xl z-50">
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area: Full-width edge-to-edge with zero left/right outer gaps */}
+      <div className="flex-1 flex flex-col min-w-0 w-full lg:pl-64">
+        {/* Clean Contextual Top Bar */}
+        <header className="sticky top-0 z-10 h-16 w-full bg-[#FFF9F0]/95 dark:bg-[#1C1821]/95 backdrop-blur-md border-b border-[#493B54]/12 dark:border-[#BCA9DC]/14 px-5 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 -ml-1 rounded-lg text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#E9E1F5]/70 dark:hover:bg-[#302B34]"
+              aria-label="Open navigation"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="hidden sm:inline text-[#493B54]/60 dark:text-[#BCA9DC]/65 whitespace-nowrap">
+                {meta.group}
+              </span>
+              <span className="hidden sm:inline text-[#493B54]/35 dark:text-[#BCA9DC]/35">/</span>
+              <h1 className="font-display text-base sm:text-lg font-semibold text-[#302B34] dark:text-[#FFF9F0] truncate">
+                {meta.title}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0">
+            <span className="hidden md:inline text-xs font-mono tabular-nums text-[#493B54]/70 dark:text-[#BCA9DC]/80 whitespace-nowrap">
+              {formatDisplayDate(todayKey, store.settings.dateFormat)}
+            </span>
+            {meta.ctaLabel && meta.ctaTarget && (
+              <button
+                type="button"
+                onClick={() => setActiveRoute(meta.ctaTarget!)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] hover:bg-[#302B34] dark:bg-[#BCA9DC] dark:text-[#1C1821] dark:hover:bg-[#E9E1F5] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {meta.ctaLabel}
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Main Viewport: Zero side gaps on both left and right sides */}
+        <main className="hf-edge-workspace flex-1 w-full max-w-none px-0 py-0">
+          {children}
+        </main>
+      </div>
+
+      {/* Calm Toast Stack */}
+      {toasts.length > 0 && (
+        <div
+          className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"
+          aria-live="polite"
+        >
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#302B34] text-[#FFF9F0] dark:bg-[#E9E1F5] dark:text-[#302B34] shadow-lg text-sm"
+            >
+              <span>{t.text}</span>
+              <button
+                type="button"
+                onClick={() => dismissToast(t.id)}
+                className="opacity-70 hover:opacity-100 p-0.5"
+                aria-label="Dismiss notification"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
