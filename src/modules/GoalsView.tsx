@@ -240,3 +240,245 @@ export const GoalsView: React.FC = () => {
               <textarea
                 rows={2}
                 value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Why does this goal matter and what defines completion?"
+                className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                Category
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              >
+                {store.settings.categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                  Priority
+                </label>
+                <select
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as GoalPriority)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                >
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                  Deadline
+                </label>
+                <input
+                  type="date"
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                Progress Mode
+              </label>
+              <select
+                value={measurementMode}
+                onChange={(e) =>
+                  setMeasurementMode(e.target.value as 'milestones' | 'target')
+                }
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              >
+                <option value="milestones">Milestone & Action Breakdown</option>
+                <option value="target">Measurable Numeric Target</option>
+              </select>
+            </div>
+            {measurementMode === 'target' && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                    Target Value
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={targetValue}
+                    onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1">
+                    Unit
+                  </label>
+                  <input
+                    type="text"
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    placeholder="km, chapters, USD"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              className="px-4 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821]"
+            >
+              Create Goal
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Main Master-Detail Layout: Goal List (Left) + Goal Breakdown Studio (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-5 bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl divide-y divide-[#493B54]/10 dark:divide-[#BCA9DC]/12">
+          {filteredGoals.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+              No {statusFilter} goals yet.
+            </div>
+          ) : (
+            filteredGoals.map((goal) => {
+              const prog = calculateGoalProgress(goal);
+              const isSelected = selectedGoal?.id === goal.id;
+              return (
+                <button
+                  key={goal.id}
+                  type="button"
+                  onClick={() => setSelectedGoalId(goal.id)}
+                  className={`w-full text-left p-5 transition-colors ${
+                    isSelected
+                      ? 'bg-[#E9E1F5]/55 dark:bg-[#352C40]/70'
+                      : 'hover:bg-[#FFF9F0] dark:hover:bg-[#2B2433]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="font-medium text-sm text-[#302B34] dark:text-[#FFF9F0]">
+                      {goal.title}
+                    </div>
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#493B54] dark:text-[#BCA9DC] shrink-0">
+                      {prog.percentage}%
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 flex items-center gap-1.5 flex-wrap">
+                    <span>{goal.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="capitalize">{goal.priority} priority</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">
+                      {prog.isOverdue
+                        ? `Overdue by ${Math.abs(prog.daysRemaining)}d`
+                        : `${prog.daysRemaining}d left`}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#F3DCE8] dark:bg-[#383044] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#493B54] dark:bg-[#BCA9DC]"
+                      style={{ width: `${prog.percentage}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </section>
+
+        {/* Right: Goal Breakdown Studio */}
+        <section className="lg:col-span-7 bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+          {!selectedGoal || !selectedProgress ? (
+            <div className="py-16 text-center text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+              Select a goal on the left or create a new goal to open the Goal Breakdown Studio.
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Goal Header with Visual SVG Progress Ring */}
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <div className="flex items-start gap-4">
+                  {/* Visual SVG Progress Ring */}
+                  <svg className="h-16 w-16 shrink-0 -rotate-90" viewBox="0 0 64 64">
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-[#E9E1F5] dark:text-[#383044]"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-[#493B54] dark:text-[#BCA9DC] transition-all duration-300"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 26}
+                      strokeDashoffset={
+                        2 * Math.PI * 26 * (1 - selectedProgress.percentage / 100)
+                      }
+                    />
+                  </svg>
+
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                      {selectedGoal.title}
+                    </h2>
+                    {selectedGoal.description && (
+                      <p className="mt-1 text-sm text-[#302B34]/75 dark:text-[#E9E1F5]/75">
+                        {selectedGoal.description}
+                      </p>
+                    )}
+                    <div className="mt-2 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 flex items-center gap-1.5 flex-wrap">
+                      <span>{selectedGoal.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="capitalize">{selectedGoal.priority} priority</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        Due {formatDisplayDate(selectedGoal.deadline, store.settings.dateFormat)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {selectedProgress.percentage}% complete
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {selectedGoal.status !== 'completed' ? (
+                    <button
+                      type="button"
+                      onClick={() => updateGoal(selectedGoal.id, { status: 'completed' })}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#E9E1F5] text-[#493B54] dark:bg-[#3A3045] dark:text-[#FFF9F0] hover:opacity-90 whitespace-nowrap"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Complete
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => updateGoal(selectedGoal.id, { status: 'active' })}
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 whitespace-nowrap"
+                    >
