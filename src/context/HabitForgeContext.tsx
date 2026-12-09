@@ -425,3 +425,429 @@ export const HabitForgeProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         pendingAuthActionRef.current = null;
         if (pending) {
           pending();
+        }
+        return { ok: true };
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message
+            : 'Unable to create local account right now.';
+        return { ok: false, error: msg };
+      }
+    },
+    [pushToast, setAuthenticatedUser]
+  );
+
+  const logoutAccount = useCallback(async () => {
+    try {
+      await habitForgeApi.logout();
+    } catch {
+      // ignore network issues on logout
+    }
+    setAuthToken(null);
+    setAuthenticatedUser(null);
+    setBackups([]);
+    setSavedReports([]);
+    setIntegrityAudit(null);
+    setActiveRouteState('landing');
+    pushToast('Signed out of HabitForge.');
+  }, [pushToast, setAuthenticatedUser]);
+
+  // Live in-tab reminder scheduler (browser Notification API when open & permitted)
+  useEffect(() => {
+    const checkReminders = () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const hhmm = `${hh}:${mm}`;
+      const today = getTodayKey(now);
+      const dow = getDayOfWeek(today);
+
+      store.reminders.forEach((rem) => {
+        if (!rem.enabled) return;
+        if (!rem.daysOfWeek.includes(dow)) return;
+        if (rem.time !== hhmm) return;
+        if (rem.lastTriggeredDate === today) return;
+
+        setStore((prev) => ({
+          ...prev,
+          reminders: prev.reminders.map((r) =>
+            r.id === rem.id ? { ...r, lastTriggeredDate: today } : r
+          ),
+        }));
+        habitForgeApi.updateReminder(rem.id, { lastTriggeredDate: today }).catch(() => {});
+
+        pushToast(`Reminder: ${rem.title}`, 'neutral');
+
+        if (
+          store.settings.notificationsEnabled &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        ) {
+          try {
+            new Notification('HabitForge Reminder', {
+              body: rem.notes ? `${rem.title} — ${rem.notes}` : rem.title,
+            });
+          } catch {
+            // ignore sandbox notification errors
+          }
+        }
+      });
+    };
+
+    const timer = window.setInterval(checkReminders, 20000);
+    return () => window.clearInterval(timer);
+  }, [store.reminders, store.settings.notificationsEnabled, pushToast]);
+
+  const appendActivity = (
+    prev: HabitForgeStore,
+    type: ActivityItem['type'],
+    title: string,
+    detail: string
+  ): ActivityItem[] => {
+    const item: ActivityItem = {
+      id: generateId('act'),
+      timestamp: new Date().toISOString(),
+      type,
+      title,
+      detail,
+    };
+    return [item, ...prev.activities].slice(0, 40);
+  };
+
+  // --- Habits & Logs (connected to Django /api/habits/*) ---
+  const createHabit = useCallback(
+    (input: Omit<Habit, 'id' | 'createdAt' | 'updatedAt'>): Habit => {
+      const now = new Date().toISOString();
+      const habit: Habit = {
+        ...input,
+        id: generateId('hab'),
+        createdAt: now,
+        updatedAt: now,
+      };
+      setStore((prev) => ({
+        ...prev,
+        habits: [...prev.habits, habit],
+        activities: appendActivity(prev, 'habit', `Created habit "${habit.name}"`, habit.category),
+      }));
+      habitForgeApi
+        .createHabit(habit)
+        .then(() => pushToast(`Habit "${habit.name}" saved.`, 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync habit creation'));
+      return habit;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateHabit = useCallback(
+    (id: string, patch: Partial<Habit>) => {
+      setStore((prev) => ({
+        ...prev,
+        habits: prev.habits.map((h) =>
+          h.id === id ? { ...h, ...patch, updatedAt: new Date().toISOString() } : h
+        ),
+      }));
+      habitForgeApi
+        .updateHabit(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync habit update'));
+    },
+    [handleBackendError]
+  );
+
+  const toggleArchiveHabit = useCallback(
+    (id: string) => {
+      setStore((prev) => {
+        const target = prev.habits.find((h) => h.id === id);
+        if (!target) return prev;
+        const nextArchived = !target.archived;
+        return {
+          ...prev,
+          habits: prev.habits.map((h) =>
+            h.id === id ? { ...h, archived: nextArchived, updatedAt: new Date().toISOString() } : h
+          ),
+          activities: appendActivity(
+            prev,
+            'habit',
+            `${nextArchived ? 'Archived' : 'Restored'} "${target.name}"`,
+            target.category
+          ),
+        };
+      });
+      habitForgeApi
+        .toggleArchiveHabit(id)
+        .then(() => pushToast('Habit archive status updated.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync habit archive toggle'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const deleteHabit = useCallback(
+    (id: string) => {
+      setStore((prev) => {
+        const target = prev.habits.find((h) => h.id === id);
+        return {
+          ...prev,
+          habits: prev.habits.filter((h) => h.id !== id),
+          logs: prev.logs.filter((l) => l.habitId !== id),
+          activities: target
+            ? appendActivity(prev, 'habit', `Deleted "${target.name}"`, 'Removed from tracker')
+            : prev.activities,
+        };
+      });
+      habitForgeApi
+        .deleteHabit(id)
+        .then(() => pushToast('Habit deleted.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync habit deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const upsertHabitLog = useCallback(
+    (
+      habitId: string,
+      date: string,
+      update: { completed?: boolean; value?: number; note?: string }
+    ) => {
+      setStore((prev) => {
+        const habit = prev.habits.find((h) => h.id === habitId);
+        if (!habit) return prev;
+
+        const existingIdx = prev.logs.findIndex(
+          (l) => l.habitId === habitId && l.date === date
+        );
+        const existing = existingIdx >= 0 ? prev.logs[existingIdx] : undefined;
+
+        const nextValue =
+          update.value !== undefined
+            ? Math.max(0, update.value)
+            : existing?.value ?? (update.completed ? habit.targetValue : 0);
+
+        const nextCompleted =
+          update.completed !== undefined
+            ? update.completed
+            : habit.trackingType === 'boolean'
+            ? nextValue > 0
+            : nextValue >= Math.max(habit.targetValue, 0.0001);
+
+        const nextNote = update.note !== undefined ? update.note : existing?.note ?? '';
+        const now = new Date().toISOString();
+
+        const nextLog: HabitLog = {
+          id: existing?.id ?? generateId('log'),
+          habitId,
+          date,
+          completed: nextCompleted,
+          value: nextValue,
+          note: nextNote,
+          updatedAt: now,
+        };
+
+        const nextLogs = [...prev.logs];
+        if (existingIdx >= 0) {
+          nextLogs[existingIdx] = nextLog;
+        } else {
+          nextLogs.push(nextLog);
+        }
+
+        const shouldLogActivity =
+          update.completed !== undefined && update.completed !== existing?.completed;
+
+        return {
+          ...prev,
+          logs: nextLogs,
+          activities: shouldLogActivity
+            ? appendActivity(
+                prev,
+                'habit',
+                `${nextCompleted ? 'Completed' : 'Undid'} ${habit.name}`,
+                habit.trackingType === 'boolean'
+                  ? `Date: ${date}`
+                  : `${nextValue}/${habit.targetValue} ${habit.unit} · ${date}`
+              )
+            : prev.activities,
+        };
+      });
+
+      habitForgeApi
+        .upsertHabitLog(habitId, { date, ...update })
+        .catch((err) => handleBackendError(err, 'Failed to sync daily habit log'));
+    },
+    [handleBackendError]
+  );
+
+  const toggleHabitCompletion = useCallback(
+    (habitId: string, date: string) => {
+      const habit = store.habits.find((h) => h.id === habitId);
+      if (!habit) return;
+      const existing = store.logs.find((l) => l.habitId === habitId && l.date === date);
+      const currentlyDone =
+        existing &&
+        (habit.trackingType === 'boolean'
+          ? existing.completed
+          : existing.completed || existing.value >= habit.targetValue);
+
+      if (currentlyDone) {
+        upsertHabitLog(habitId, date, { completed: false, value: 0 });
+      } else {
+        upsertHabitLog(habitId, date, {
+          completed: true,
+          value: habit.trackingType === 'boolean' ? 1 : habit.targetValue,
+        });
+      }
+    },
+    [store.habits, store.logs, upsertHabitLog]
+  );
+
+  // --- Goals (connected to Django /api/goals/*) ---
+  const createGoal = useCallback(
+    (input: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>): Goal => {
+      const now = new Date().toISOString();
+      const goal: Goal = {
+        ...input,
+        id: generateId('goal'),
+        createdAt: now,
+        updatedAt: now,
+      };
+      setStore((prev) => ({
+        ...prev,
+        goals: [goal, ...prev.goals],
+        activities: appendActivity(prev, 'goal', `Created goal "${goal.title}"`, `Due ${goal.deadline}`),
+      }));
+      habitForgeApi
+        .createGoal(goal)
+        .then(() => pushToast(`Goal "${goal.title}" saved.`, 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync goal creation'));
+      return goal;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateGoal = useCallback(
+    (id: string, patch: Partial<Goal>) => {
+      setStore((prev) => {
+        const existing = prev.goals.find((g) => g.id === id);
+        const nextGoals = prev.goals.map((g) =>
+          g.id === id ? { ...g, ...patch, updatedAt: new Date().toISOString() } : g
+        );
+        const becameDone =
+          existing && existing.status !== 'completed' && patch.status === 'completed';
+        return {
+          ...prev,
+          goals: nextGoals,
+          activities: becameDone
+            ? appendActivity(prev, 'goal', `Achieved goal "${existing.title}"`, existing.category)
+            : prev.activities,
+        };
+      });
+      habitForgeApi
+        .updateGoal(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync goal update'));
+    },
+    [handleBackendError]
+  );
+
+  const deleteGoal = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        goals: prev.goals.filter((g) => g.id !== id),
+      }));
+      habitForgeApi
+        .deleteGoal(id)
+        .then(() => pushToast('Goal removed.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync goal deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  // --- Routines (connected to Django /api/routines/*) ---
+  const createRoutine = useCallback(
+    (input: Omit<Routine, 'id' | 'createdAt' | 'completions'>): Routine => {
+      const routine: Routine = {
+        ...input,
+        id: generateId('rt'),
+        completions: {},
+        createdAt: new Date().toISOString(),
+      };
+      setStore((prev) => ({
+        ...prev,
+        routines: [...prev.routines, routine],
+        activities: appendActivity(
+          prev,
+          'routine',
+          `Created routine "${routine.name}"`,
+          `${routine.steps.length} steps`
+        ),
+      }));
+      habitForgeApi
+        .createRoutine(routine)
+        .then(() => pushToast(`Routine "${routine.name}" saved.`, 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync routine creation'));
+      return routine;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateRoutine = useCallback(
+    (id: string, patch: Partial<Routine>) => {
+      setStore((prev) => ({
+        ...prev,
+        routines: prev.routines.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+      }));
+      habitForgeApi
+        .updateRoutine(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync routine update'));
+    },
+    [handleBackendError]
+  );
+
+  const deleteRoutine = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        routines: prev.routines.filter((r) => r.id !== id),
+      }));
+      habitForgeApi
+        .deleteRoutine(id)
+        .then(() => pushToast('Routine deleted.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync routine deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const toggleRoutineStep = useCallback(
+    (routineId: string, stepId: string, date: string) => {
+      setStore((prev) => {
+        const routine = prev.routines.find((r) => r.id === routineId);
+        if (!routine) return prev;
+        const done = new Set(routine.completions[date] ?? []);
+        if (done.has(stepId)) done.delete(stepId);
+        else done.add(stepId);
+
+        const nextRoutines = prev.routines.map((r) =>
+          r.id === routineId
+            ? { ...r, completions: { ...r.completions, [date]: Array.from(done) } }
+            : r
+        );
+
+        const step = routine.steps.find((s) => s.id === stepId);
+        let nextLogs = prev.logs;
+        if (step?.habitId && done.has(stepId)) {
+          const linkedHabit = prev.habits.find((h) => h.id === step.habitId);
+          if (linkedHabit && linkedHabit.trackingType === 'boolean') {
+            const exists = prev.logs.findIndex(
+              (l) => l.habitId === linkedHabit.id && l.date === date
+            );
+            const logEntry: HabitLog = {
+              id: exists >= 0 ? prev.logs[exists].id : generateId('log'),
+              habitId: linkedHabit.id,
+              date,
+              completed: true,
+              value: 1,
+              note: exists >= 0 ? prev.logs[exists].note : `Completed via ${routine.name}`,
+              updatedAt: new Date().toISOString(),
+            };
+            nextLogs = [...prev.logs];
+            if (exists >= 0) nextLogs[exists] = logEntry;
+            else nextLogs.push(logEntry);
+          }
