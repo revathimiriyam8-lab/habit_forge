@@ -185,3 +185,189 @@ export const DashboardView: React.FC = () => {
           <p className="mt-3 text-xs text-[#302B34]/65 dark:text-[#E9E1F5]/65 truncate">
             {habitStatsList[0] ? habitStatsList[0].habit.name : 'No active streak yet'}
           </p>
+        </div>
+
+        <div className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-5">
+          <div className="text-xs font-medium text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+            Active Goals & 30d Score
+          </div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="font-mono text-3xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+              {activeGoals.length}
+            </span>
+            <span className="text-xs font-mono tabular-nums text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+              {monthlySummary.pct}% 30d rate
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+            Consistency score: <span className="font-mono tabular-nums">{monthlySummary.overallConsistency}/100</span>
+          </p>
+        </div>
+      </section>
+
+      {/* Primary Two-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column (7 cols): Today's Habits + Weekly Rhythm */}
+        <div className="lg:col-span-7 space-y-6">
+          {widgets.showTodayHabits && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                    Today’s Scheduled Habits
+                  </h3>
+                  <p className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 mt-0.5">
+                    {pendingHabits.length} pending · {completedHabits.length} completed
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoute('builder')}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New Habit
+                </button>
+              </div>
+
+              {todayScheduled.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-sm text-[#302B34]/70 dark:text-[#E9E1F5]/70">
+                    No habits are scheduled for today.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveRoute('builder')}
+                    className="mt-3 px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821]"
+                  >
+                    Create Your First Habit
+                  </button>
+                </div>
+              ) : (
+                <ul className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10">
+                  {[...pendingHabits, ...completedHabits].map((habit) => {
+                    const log = logIndex.get(`${habit.id}::${todayKey}`);
+                    const done = isHabitCompletedOnDate(habit, log);
+                    const ratio = getLogProgressRatio(habit, log);
+                    const currentVal = log?.value ?? 0;
+
+                    return (
+                      <li
+                        key={habit.id}
+                        className="py-3.5 flex items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleHabitCompletion(habit.id, todayKey)}
+                            aria-label={done ? `Undo ${habit.name}` : `Complete ${habit.name}`}
+                            className={`h-6 w-6 rounded-md border flex items-center justify-center transition-colors shrink-0 ${
+                              done
+                                ? 'bg-[#493B54] border-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:border-[#BCA9DC] dark:text-[#1C1821]'
+                                : 'border-[#493B54]/30 dark:border-[#BCA9DC]/35 hover:border-[#493B54] dark:hover:border-[#BCA9DC]'
+                            }`}
+                          >
+                            {done && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+                          </button>
+
+                          <div className="min-w-0">
+                            <div
+                              className={`text-sm font-medium truncate ${
+                                done
+                                  ? 'line-through text-[#302B34]/50 dark:text-[#E9E1F5]/45'
+                                  : 'text-[#302B34] dark:text-[#FFF9F0]'
+                              }`}
+                            >
+                              {habit.name}
+                            </div>
+                            <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 flex items-center gap-1.5 mt-0.5">
+                              <span>{habit.category}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                {habit.trackingType === 'boolean'
+                                  ? done
+                                    ? 'Completed'
+                                    : 'Pending'
+                                  : `${currentVal}/${habit.targetValue} ${habit.unit}`}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {habit.trackingType !== 'boolean' ? (
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="hidden sm:block w-20 h-1.5 rounded-full bg-[#E9E1F5] dark:bg-[#383044] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#493B54] dark:bg-[#BCA9DC]"
+                                style={{ width: `${Math.round(ratio * 100)}%` }}
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const step = habit.targetValue >= 100 ? Math.round(habit.targetValue / 10) : 1;
+                                const next = currentVal + step;
+                                upsertHabitLog(habit.id, todayKey, {
+                                  value: next,
+                                  completed: next >= habit.targetValue,
+                                });
+                              }}
+                              className="px-2.5 py-1 rounded-md text-xs font-mono tabular-nums bg-[#E9E1F5] text-[#493B54] hover:bg-[#BCA9DC]/60 dark:bg-[#352C40] dark:text-[#E9E1F5] dark:hover:bg-[#493B54] transition-colors"
+                            >
+                              +{habit.targetValue >= 100 ? Math.round(habit.targetValue / 10) : 1}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#493B54]/60 dark:text-[#BCA9DC]/65 shrink-0">
+                            {habit.reminderTime ? habit.reminderTime : 'Flexible'}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {widgets.showWeeklyProgress && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                    7-Day Completion Rhythm
+                  </h3>
+                  <p className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 mt-0.5">
+                    Daily scheduled habit adherence across the past week
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoute('analytics')}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline whitespace-nowrap"
+                >
+                  Full Analytics
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="mt-5 grid grid-cols-7 gap-2 items-end h-40">
+                {recent7Days.map((day) => {
+                  const isToday = day.date === todayKey;
+                  return (
+                    <div key={day.date} className="flex flex-col items-center gap-2 h-full justify-end">
+                      <span className="text-[11px] font-mono tabular-nums text-[#493B54]/75 dark:text-[#BCA9DC]/80">
+                        {day.percentage}%
+                      </span>
+                      <div className="w-full max-w-[36px] h-24 rounded-lg bg-[#E9E1F5]/70 dark:bg-[#352C40] flex items-end overflow-hidden">
+                        <div
+                          className={`w-full rounded-t-md transition-all duration-300 ${
+                            isToday
+                              ? 'bg-[#493B54] dark:bg-[#BCA9DC]'
+                              : 'bg-[#BCA9DC] dark:bg-[#7A6496]'
+                          }`}
+                          style={{ height: `${Math.max(4, day.percentage)}%` }}
+                        />
+                      </div>
+                      <span
+                        className={`text-[11px] whitespace-nowrap ${
