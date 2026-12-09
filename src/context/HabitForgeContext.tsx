@@ -851,3 +851,430 @@ export const HabitForgeProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             if (exists >= 0) nextLogs[exists] = logEntry;
             else nextLogs.push(logEntry);
           }
+        }
+
+        return { ...prev, routines: nextRoutines, logs: nextLogs };
+      });
+      habitForgeApi
+        .toggleRoutineStep(routineId, stepId, date)
+        .catch((err) => handleBackendError(err, 'Failed to sync routine step'));
+    },
+    [handleBackendError]
+  );
+
+  // --- Challenges (connected to Django /api/challenges/*) ---
+  const createChallenge = useCallback(
+    (input: Omit<Challenge, 'id' | 'createdAt' | 'completedDates' | 'archived'>): Challenge => {
+      const ch: Challenge = {
+        ...input,
+        id: generateId('ch'),
+        completedDates: [],
+        archived: false,
+        createdAt: new Date().toISOString(),
+      };
+      setStore((prev) => ({
+        ...prev,
+        challenges: [ch, ...prev.challenges],
+        activities: appendActivity(
+          prev,
+          'challenge',
+          `Started "${ch.title}"`,
+          `${ch.durationDays}-day challenge`
+        ),
+      }));
+      habitForgeApi
+        .createChallenge(ch)
+        .then(() => pushToast(`Challenge "${ch.title}" saved.`, 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync challenge creation'));
+      return ch;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateChallenge = useCallback(
+    (id: string, patch: Partial<Challenge>) => {
+      setStore((prev) => ({
+        ...prev,
+        challenges: prev.challenges.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      }));
+      habitForgeApi
+        .updateChallenge(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync challenge update'));
+    },
+    [handleBackendError]
+  );
+
+  const toggleChallengeDate = useCallback(
+    (challengeId: string, date: string) => {
+      setStore((prev) => {
+        const target = prev.challenges.find((c) => c.id === challengeId);
+        if (!target) return prev;
+        const set = new Set(target.completedDates);
+        const adding = !set.has(date);
+        if (adding) set.add(date);
+        else set.delete(date);
+
+        return {
+          ...prev,
+          challenges: prev.challenges.map((c) =>
+            c.id === challengeId ? { ...c, completedDates: Array.from(set).sort() } : c
+          ),
+          activities: adding
+            ? appendActivity(prev, 'challenge', `Checked into "${target.title}"`, `Day logged: ${date}`)
+            : prev.activities,
+        };
+      });
+      habitForgeApi
+        .toggleChallengeDate(challengeId, date)
+        .catch((err) => handleBackendError(err, 'Failed to sync challenge check-in'));
+    },
+    [handleBackendError]
+  );
+
+  const deleteChallenge = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        challenges: prev.challenges.filter((c) => c.id !== id),
+      }));
+      habitForgeApi
+        .deleteChallenge(id)
+        .then(() => pushToast('Challenge deleted.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync challenge deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  // --- Journal (connected to Django /api/journal/*) ---
+  const createJournalEntry = useCallback(
+    (input: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'>): JournalEntry => {
+      const now = new Date().toISOString();
+      const entry: JournalEntry = {
+        ...input,
+        id: generateId('jr'),
+        createdAt: now,
+        updatedAt: now,
+      };
+      setStore((prev) => ({
+        ...prev,
+        journal: [entry, ...prev.journal],
+        activities: appendActivity(
+          prev,
+          'journal',
+          `Logged reflection "${entry.title}"`,
+          `${entry.date} · ${entry.mood}`
+        ),
+      }));
+      habitForgeApi
+        .createJournalEntry(entry)
+        .then(() => pushToast('Journal entry saved locally.', 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync journal entry'));
+      return entry;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateJournalEntry = useCallback(
+    (id: string, patch: Partial<JournalEntry>) => {
+      setStore((prev) => ({
+        ...prev,
+        journal: prev.journal.map((j) =>
+          j.id === id ? { ...j, ...patch, updatedAt: new Date().toISOString() } : j
+        ),
+      }));
+      habitForgeApi
+        .updateJournalEntry(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync journal update'));
+    },
+    [handleBackendError]
+  );
+
+  const deleteJournalEntry = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        journal: prev.journal.filter((j) => j.id !== id),
+      }));
+      habitForgeApi
+        .deleteJournalEntry(id)
+        .then(() => pushToast('Journal entry deleted.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync journal deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  // --- Timer (connected to Django /api/timer/sessions/*) ---
+  const addTimerSession = useCallback(
+    (input: Omit<TimerSession, 'id'>) => {
+      const session: TimerSession = { ...input, id: generateId('ts') };
+      setStore((prev) => ({
+        ...prev,
+        timerSessions: [session, ...prev.timerSessions],
+        activities: appendActivity(
+          prev,
+          'timer',
+          `Completed ${Math.round(session.completedSeconds / 60)}m ${session.mode.replace('_', ' ')}`,
+          session.label || 'Focus session'
+        ),
+      }));
+      habitForgeApi
+        .createTimerSession(session)
+        .then(() => pushToast('Focus session recorded.', 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync focus session'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const deleteTimerSession = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        timerSessions: prev.timerSessions.filter((t) => t.id !== id),
+      }));
+      habitForgeApi
+        .deleteTimerSession(id)
+        .catch((err) => handleBackendError(err, 'Failed to sync timer deletion'));
+    },
+    [handleBackendError]
+  );
+
+  // --- Reminders (connected to Django /api/reminders/*) ---
+  const createReminder = useCallback(
+    (input: Omit<Reminder, 'id'>): Reminder => {
+      const rem: Reminder = { ...input, id: generateId('rem') };
+      setStore((prev) => ({ ...prev, reminders: [...prev.reminders, rem] }));
+      habitForgeApi
+        .createReminder(rem)
+        .then(() => pushToast(`Reminder "${rem.title}" scheduled.`, 'success'))
+        .catch((err) => handleBackendError(err, 'Failed to sync reminder'));
+      return rem;
+    },
+    [pushToast, handleBackendError]
+  );
+
+  const updateReminder = useCallback(
+    (id: string, patch: Partial<Reminder>) => {
+      setStore((prev) => ({
+        ...prev,
+        reminders: prev.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+      }));
+      habitForgeApi
+        .updateReminder(id, patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync reminder update'));
+    },
+    [handleBackendError]
+  );
+
+  const deleteReminder = useCallback(
+    (id: string) => {
+      setStore((prev) => ({
+        ...prev,
+        reminders: prev.reminders.filter((r) => r.id !== id),
+      }));
+      habitForgeApi
+        .deleteReminder(id)
+        .then(() => pushToast('Reminder deleted.'))
+        .catch((err) => handleBackendError(err, 'Failed to sync reminder deletion'));
+    },
+    [pushToast, handleBackendError]
+  );
+
+  // --- Settings, Import/Export, Reset & Clear ---
+  const updateSettings = useCallback(
+    (patch: Partial<UserSettings>) => {
+      setStore((prev) => ({
+        ...prev,
+        settings: {
+          ...prev.settings,
+          ...patch,
+          dashboardWidgets: patch.dashboardWidgets
+            ? { ...prev.settings.dashboardWidgets, ...patch.dashboardWidgets }
+            : prev.settings.dashboardWidgets,
+        },
+      }));
+      habitForgeApi
+        .updateSettings(patch)
+        .catch((err) => handleBackendError(err, 'Failed to sync settings'));
+    },
+    [handleBackendError]
+  );
+
+  const importStore = useCallback(
+    (payload: HabitForgeStore): { ok: boolean; errors: string[] } => {
+      const check = validateStoreIntegrity(payload);
+      if (!check.valid) {
+        pushToast('Import failed integrity validation.', 'warning');
+        return { ok: false, errors: check.errors };
+      }
+      setStore(payload);
+      habitForgeApi
+        .putStore(payload)
+        .then(() => {
+          pushToast('Local data restored from JSON file.', 'success');
+          runIntegrityAudit();
+        })
+        .catch((err) => handleBackendError(err, 'Imported locally; backend sync pending'));
+      return { ok: true, errors: [] };
+    },
+    [pushToast, handleBackendError, runIntegrityAudit]
+  );
+
+  const resetToSampleData = useCallback(() => {
+    const sample = createSampleStore(getTodayKey());
+    setStore(sample);
+    habitForgeApi
+      .resetStore()
+      .then((res) => {
+        if (res.store) setStore(res.store);
+        pushToast('Sample dataset loaded.', 'success');
+        runIntegrityAudit();
+      })
+      .catch(() => pushToast('Sample dataset loaded locally.', 'success'));
+  }, [pushToast, runIntegrityAudit]);
+
+  const clearAllUserData = useCallback(() => {
+    setStore((prev) => ({
+      ...prev,
+      habits: [],
+      logs: [],
+      goals: [],
+      routines: [],
+      challenges: [],
+      journal: [],
+      timerSessions: [],
+      reminders: [],
+      activities: [],
+    }));
+    habitForgeApi
+      .clearStore()
+      .then(() => {
+        pushToast('All records cleared. Ready for a fresh start.');
+        runIntegrityAudit();
+      })
+      .catch(() => pushToast('All records cleared locally.'));
+  }, [pushToast, runIntegrityAudit]);
+
+  const createBackup = useCallback(async (): Promise<boolean> => {
+    try {
+      const res = await habitForgeApi.createBackup();
+      setBackups(res.backups ?? []);
+      pushToast(`Backup created: ${res.filename}`, 'success');
+      return true;
+    } catch (err) {
+      handleBackendError(err, 'Failed to create local backup');
+      pushToast('Local backup server unreachable; use Export All JSON instead.', 'warning');
+      return false;
+    }
+  }, [pushToast, handleBackendError]);
+
+  const restoreBackup = useCallback(
+    async (filename: string): Promise<boolean> => {
+      try {
+        const res = await habitForgeApi.restoreBackup(filename);
+        if (res.store) {
+          setStore(res.store);
+          pushToast(`Restored backup ${filename}.`, 'success');
+          runIntegrityAudit();
+          return true;
+        }
+        return false;
+      } catch (err) {
+        handleBackendError(err, 'Failed to restore backup');
+        return false;
+      }
+    },
+    [pushToast, handleBackendError, runIntegrityAudit]
+  );
+
+  const saveReportSnapshot = useCallback(
+    async (
+      type: 'weekly' | 'monthly' | 'habits' | 'goals',
+      format: 'json' | 'csv',
+      content?: unknown
+    ): Promise<boolean> => {
+      try {
+        const res = await habitForgeApi.saveReport(type, format, content);
+        setSavedReports(res.reports ?? []);
+        pushToast(`Saved to HabitForgeData/reports/${res.filename}`, 'success');
+        return true;
+      } catch (err) {
+        handleBackendError(err, 'Failed to save report snapshot');
+        return false;
+      }
+    },
+    [pushToast, handleBackendError]
+  );
+
+  return (
+    <HabitForgeContext.Provider
+      value={{
+        store,
+        todayKey,
+        loading,
+        activeRoute: activeRouteState,
+        setActiveRoute,
+        selectedDate,
+        setSelectedDate,
+        toasts,
+        pushToast,
+        dismissToast,
+        currentUser,
+        isAuthenticated: currentUser !== null,
+        hasLocalAccounts,
+        authModalOpen,
+        authModalReason,
+        openAuthModal,
+        closeAuthModal,
+        requireAuth,
+        loginAccount,
+        registerAccount,
+        logoutAccount,
+        createHabit,
+        updateHabit,
+        toggleArchiveHabit,
+        deleteHabit,
+        upsertHabitLog,
+        toggleHabitCompletion,
+        createGoal,
+        updateGoal,
+        deleteGoal,
+        createRoutine,
+        updateRoutine,
+        deleteRoutine,
+        toggleRoutineStep,
+        createChallenge,
+        updateChallenge,
+        toggleChallengeDate,
+        deleteChallenge,
+        createJournalEntry,
+        updateJournalEntry,
+        deleteJournalEntry,
+        addTimerSession,
+        deleteTimerSession,
+        createReminder,
+        updateReminder,
+        deleteReminder,
+        updateSettings,
+        importStore,
+        resetToSampleData,
+        clearAllUserData,
+        backups,
+        savedReports,
+        integrityAudit,
+        refreshBackups,
+        runIntegrityAudit,
+        createBackup,
+        restoreBackup,
+        saveReportSnapshot,
+      }}
+    >
+      {children}
+    </HabitForgeContext.Provider>
+  );
+};
+
+export function useHabitForge(): HabitForgeContextValue {
+  const ctx = useContext(HabitForgeContext);
+  if (!ctx) throw new Error('useHabitForge must be used within HabitForgeProvider');
+  return ctx;
+}
