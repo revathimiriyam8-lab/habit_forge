@@ -98,3 +98,102 @@ describe('HabitForge Deterministic Calculation Engine', () => {
   });
 
   it('calculates daily completion with partial quantitative progress and excludes archived habits', () => {
+    const h1 = baseHabit({ id: 'h1', trackingType: 'boolean', targetValue: 1 });
+    const h2 = baseHabit({ id: 'h2', trackingType: 'quantity', targetValue: 8, unit: 'glasses' });
+    const h3 = baseHabit({ id: 'h3', archived: true });
+
+    const logs: HabitLog[] = [
+      { id: 'l1', habitId: 'h1', date: '2026-06-10', completed: true, value: 1, note: '', updatedAt: '' },
+      { id: 'l2', habitId: 'h2', date: '2026-06-10', completed: false, value: 4, note: '', updatedAt: '' },
+    ];
+
+    const summary = calculateDailySummary([h1, h2, h3], logs, '2026-06-10');
+    assert.equal(summary.scheduledCount, 2);
+    assert.equal(summary.completedCount, 1);
+    assert.equal(summary.completionPercentage, 75); // (1.0 + 0.5) / 2 = 75%
+  });
+
+  it('calculates goal progress for both milestone breakdown and measurable target modes', () => {
+    const milestoneGoal: Goal = {
+      id: 'g1',
+      title: 'Read Book',
+      description: '',
+      category: 'Learning',
+      priority: 'high',
+      status: 'active',
+      startDate: '2026-01-01',
+      deadline: '2026-12-31',
+      measurementMode: 'milestones',
+      currentValue: 0,
+      targetValue: 10,
+      unit: 'chapters',
+      linkedHabitIds: [],
+      createdAt: '',
+      updatedAt: '',
+      milestones: [
+        {
+          id: 'm1',
+          title: 'Part 1',
+          completed: true,
+          tasks: [
+            { id: 't1', title: 'Ch 1', kind: 'task', completed: true },
+            { id: 't2', title: 'Ch 2', kind: 'checkpoint', completed: true },
+          ],
+        },
+        {
+          id: 'm2',
+          title: 'Part 2',
+          completed: false,
+          tasks: [
+            { id: 't3', title: 'Ch 3', kind: 'daily_action', completed: false },
+            { id: 't4', title: 'Ch 4', kind: 'weekly_target', completed: false },
+          ],
+        },
+      ],
+    };
+    const p1 = calculateGoalProgress(milestoneGoal);
+    assert.equal(p1.percentage, 50);
+    assert.equal(p1.completedMilestones, 1);
+    assert.equal(p1.totalSubtasks, 4);
+
+    const targetGoal: Goal = {
+      ...milestoneGoal,
+      id: 'g2',
+      measurementMode: 'target',
+      currentValue: 75,
+      targetValue: 100,
+    };
+    assert.equal(calculateGoalProgress(targetGoal).percentage, 75);
+  });
+
+  it('tracks personal challenge progress and validates store integrity + analytics + CSV', () => {
+    const ch: Challenge = {
+      id: 'ch1',
+      title: '7-Day Sprint',
+      description: '',
+      category: 'Productivity',
+      durationDays: 7,
+      startDate: '2026-06-01',
+      dailyRequirement: '1 hour',
+      completedDates: ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04'],
+      archived: false,
+      createdAt: '',
+    };
+    const chProg = calculateChallengeProgress(ch, '2026-06-04');
+    assert.equal(chProg.completedCount, 4);
+    assert.equal(chProg.percentage, 57);
+
+    const sample = createSampleStore('2026-06-15');
+    const integrity = validateStoreIntegrity(sample);
+    assert.equal(integrity.valid, true);
+    assert.ok(integrity.summary.habits >= 5);
+
+    const analytics = computeAnalytics(sample.habits, sample.logs, '2026-06-15', 1, 14);
+    assert.equal(analytics.dailySeries.length, 14);
+    assert.equal(analytics.weeklySeries.length, 8);
+    assert.equal(analytics.monthlySeries.length, 6);
+
+    const csv = buildCsvFromRows(['Name', 'Score'], [['Morning "Hydration"', 92]]);
+    assert.ok(csv.includes('"Morning ""Hydration""",92'));
+  });
+});
