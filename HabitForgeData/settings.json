@@ -1,0 +1,28 @@
+{
+  "theme": "light",
+  "accentVariant": "plum",
+  "weekStart": 1,
+  "dateFormat": "MMM d, yyyy",
+  "categories": [
+    "Health",
+    "Fitness",
+    "Learning",
+    "Productivity",
+    "Personal growth",
+    "Finance",
+    "Lifestyle"
+  ],
+  "notificationsEnabled": false,
+  "notificationSound": true,
+  "defaultPomodoroMinutes": 25,
+  "defaultBreakMinutes": 5,
+  "userName": "Revathi",
+  "dashboardWidgets": {
+    "showTodayHabits": true,
+    "showStreaks": true,
+    "showGoals": true,
+    "showWeeklyProgress": true,
+    "showMonthlyStats": true,
+    "showRecentActivity": true
+  }
+}
