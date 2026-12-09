@@ -1,0 +1,670 @@
+{
+  "habits": [
+    {
+      "id": "hab_hydration",
+      "name": "Morning Hydration",
+      "description": "Drink 2.5 liters of filtered water spread evenly across the day.",
+      "category": "Health",
+      "trackingType": "quantity",
+      "targetValue": 8,
+      "unit": "glasses",
+      "schedule": {
+        "type": "daily"
+      },
+      "startDate": "2026-10-23",
+      "color": "#493B54",
+      "reminderTime": "08:00",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_deepwork",
+      "name": "Deep Work Block",
+      "description": "Uninterrupted focused work session before checking email or messages.",
+      "category": "Productivity",
+      "trackingType": "duration",
+      "targetValue": 90,
+      "unit": "min",
+      "schedule": {
+        "type": "weekdays"
+      },
+      "startDate": "2026-10-23",
+      "color": "#6E5583",
+      "reminderTime": "09:15",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_strength",
+      "name": "Strength & Mobility",
+      "description": "45-minute progressive resistance and hip/shoulder mobility workout.",
+      "category": "Fitness",
+      "trackingType": "duration",
+      "targetValue": 45,
+      "unit": "min",
+      "schedule": {
+        "type": "specific_days",
+        "daysOfWeek": [
+          1,
+          3,
+          5,
+          6
+        ]
+      },
+      "startDate": "2026-10-23",
+      "color": "#8E6DA8",
+      "reminderTime": "17:30",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_reading",
+      "name": "Evening Reading",
+      "description": "Read non-fiction or technical literature away from backlit screens.",
+      "category": "Learning",
+      "trackingType": "quantity",
+      "targetValue": 25,
+      "unit": "pages",
+      "schedule": {
+        "type": "daily"
+      },
+      "startDate": "2026-11-07",
+      "color": "#A5809F",
+      "reminderTime": "21:15",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_meditation",
+      "name": "Mindful Breathing",
+      "description": "Quiet 12-minute seated meditation to regulate focus and calm.",
+      "category": "Personal growth",
+      "trackingType": "boolean",
+      "targetValue": 1,
+      "unit": "session",
+      "schedule": {
+        "type": "daily"
+      },
+      "startDate": "2026-11-07",
+      "color": "#7D6891",
+      "reminderTime": "07:30",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_budget",
+      "name": "Expense Review",
+      "description": "Reconcile daily spending and categorize recurring subscriptions.",
+      "category": "Finance",
+      "trackingType": "boolean",
+      "targetValue": 1,
+      "unit": "review",
+      "schedule": {
+        "type": "times_per_week",
+        "timesPerWeek": 3
+      },
+      "startDate": "2026-11-16",
+      "color": "#5B4968",
+      "reminderTime": "19:30",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "hab_walk",
+      "name": "Outdoor Sunlight Walk",
+      "description": "Brisk 20-minute outdoor walk without headphones to reset posture.",
+      "category": "Lifestyle",
+      "trackingType": "numeric",
+      "targetValue": 6000,
+      "unit": "steps",
+      "schedule": {
+        "type": "daily"
+      },
+      "startDate": "2026-11-07",
+      "color": "#9C7C98",
+      "reminderTime": "13:00",
+      "archived": false,
+      "createdAt": "2026-12-07T05:23:57.772Z",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    }
+  ],
+  "logs": [
+    {
+      "id": "log_hab_hydration_2026-10-23",
+      "habitId": "hab_hydration",
+      "date": "2026-10-23",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-24",
+      "habitId": "hab_hydration",
+      "date": "2026-10-24",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-25",
+      "habitId": "hab_hydration",
+      "date": "2026-10-25",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-26",
+      "habitId": "hab_hydration",
+      "date": "2026-10-26",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-27",
+      "habitId": "hab_hydration",
+      "date": "2026-10-27",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-28",
+      "habitId": "hab_hydration",
+      "date": "2026-10-28",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-29",
+      "habitId": "hab_hydration",
+      "date": "2026-10-29",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-30",
+      "habitId": "hab_hydration",
+      "date": "2026-10-30",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-10-31",
+      "habitId": "hab_hydration",
+      "date": "2026-10-31",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-01",
+      "habitId": "hab_hydration",
+      "date": "2026-11-01",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-02",
+      "habitId": "hab_hydration",
+      "date": "2026-11-02",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-03",
+      "habitId": "hab_hydration",
+      "date": "2026-11-03",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-04",
+      "habitId": "hab_hydration",
+      "date": "2026-11-04",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-05",
+      "habitId": "hab_hydration",
+      "date": "2026-11-05",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-06",
+      "habitId": "hab_hydration",
+      "date": "2026-11-06",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-07",
+      "habitId": "hab_hydration",
+      "date": "2026-11-07",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-08",
+      "habitId": "hab_hydration",
+      "date": "2026-11-08",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-09",
+      "habitId": "hab_hydration",
+      "date": "2026-11-09",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-10",
+      "habitId": "hab_hydration",
+      "date": "2026-11-10",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-11",
+      "habitId": "hab_hydration",
+      "date": "2026-11-11",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-12",
+      "habitId": "hab_hydration",
+      "date": "2026-11-12",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-13",
+      "habitId": "hab_hydration",
+      "date": "2026-11-13",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-14",
+      "habitId": "hab_hydration",
+      "date": "2026-11-14",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-15",
+      "habitId": "hab_hydration",
+      "date": "2026-11-15",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-16",
+      "habitId": "hab_hydration",
+      "date": "2026-11-16",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-17",
+      "habitId": "hab_hydration",
+      "date": "2026-11-17",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-18",
+      "habitId": "hab_hydration",
+      "date": "2026-11-18",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-19",
+      "habitId": "hab_hydration",
+      "date": "2026-11-19",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-20",
+      "habitId": "hab_hydration",
+      "date": "2026-11-20",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-21",
+      "habitId": "hab_hydration",
+      "date": "2026-11-21",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-22",
+      "habitId": "hab_hydration",
+      "date": "2026-11-22",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-23",
+      "habitId": "hab_hydration",
+      "date": "2026-11-23",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-24",
+      "habitId": "hab_hydration",
+      "date": "2026-11-24",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-25",
+      "habitId": "hab_hydration",
+      "date": "2026-11-25",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-26",
+      "habitId": "hab_hydration",
+      "date": "2026-11-26",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-27",
+      "habitId": "hab_hydration",
+      "date": "2026-11-27",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-28",
+      "habitId": "hab_hydration",
+      "date": "2026-11-28",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-29",
+      "habitId": "hab_hydration",
+      "date": "2026-11-29",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-11-30",
+      "habitId": "hab_hydration",
+      "date": "2026-11-30",
+      "completed": false,
+      "value": 5,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-01",
+      "habitId": "hab_hydration",
+      "date": "2026-12-01",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-02",
+      "habitId": "hab_hydration",
+      "date": "2026-12-02",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-03",
+      "habitId": "hab_hydration",
+      "date": "2026-12-03",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-04",
+      "habitId": "hab_hydration",
+      "date": "2026-12-04",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-05",
+      "habitId": "hab_hydration",
+      "date": "2026-12-05",
+      "completed": true,
+      "value": 8,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-06",
+      "habitId": "hab_hydration",
+      "date": "2026-12-06",
+      "completed": true,
+      "value": 8,
+      "note": "Solid rhythm and steady focus.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_hydration_2026-12-07",
+      "habitId": "hab_hydration",
+      "date": "2026-12-07",
+      "completed": false,
+      "value": 5,
+      "note": "5 glasses done before afternoon.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-10-23",
+      "habitId": "hab_deepwork",
+      "date": "2026-10-23",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-10-26",
+      "habitId": "hab_deepwork",
+      "date": "2026-10-26",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-10-27",
+      "habitId": "hab_deepwork",
+      "date": "2026-10-27",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-10-29",
+      "habitId": "hab_deepwork",
+      "date": "2026-10-29",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-10-30",
+      "habitId": "hab_deepwork",
+      "date": "2026-10-30",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-02",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-02",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-03",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-03",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-04",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-04",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-05",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-05",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-06",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-06",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-09",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-09",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-10",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-10",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-11",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-11",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-12",
