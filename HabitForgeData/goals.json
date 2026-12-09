@@ -1,0 +1,98 @@
+[
+  {
+    "id": "goal_systems",
+    "title": "Complete Applied Systems Engineering Book",
+    "description": "Read, annotate, and summarize all 12 chapters with practical weekly notes.",
+    "category": "Learning",
+    "priority": "high",
+    "status": "active",
+    "startDate": "2026-11-07",
+    "deadline": "2027-01-10",
+    "measurementMode": "milestones",
+    "currentValue": 7,
+    "targetValue": 12,
+    "unit": "chapters",
+    "linkedHabitIds": [
+      "hab_reading",
+      "hab_deepwork"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z",
+    "milestones": [
+      {
+        "id": "ms_1",
+        "title": "Foundations & Architecture (Ch. 1–4)",
+        "dueDate": "2026-11-27",
+        "completed": true,
+        "completedAt": "2026-11-26",
+        "tasks": [
+          {
+            "id": "t_1",
+            "title": "Read and highlight Chapters 1–4",
+            "kind": "task",
+            "completed": true
+          },
+          {
+            "id": "t_2",
+            "title": "Write 1-page synthesis outline",
+            "kind": "checkpoint",
+            "completed": true
+          }
+        ]
+      },
+      {
+        "id": "ms_2",
+        "title": "Resilience & Reliability Patterns (Ch. 5–8)",
+        "dueDate": "2026-12-19",
+        "completed": false,
+        "tasks": [
+          {
+            "id": "t_3",
+            "title": "Read 25 pages every evening",
+            "kind": "daily_action",
+            "completed": true
+          },
+          {
+            "id": "t_4",
+            "title": "Complete Chapter 6–7 case diagrams",
+            "kind": "weekly_target",
+            "completed": true
+          },
+          {
+            "id": "t_5",
+            "title": "Draft Chapter 8 review notes",
+            "kind": "task",
+            "completed": false
+          }
+        ]
+      },
+      {
+        "id": "ms_3",
+        "title": "Final Capstone Summary (Ch. 9–12)",
+        "dueDate": "2027-01-10",
+        "completed": false,
+        "tasks": [
+          {
+            "id": "t_6",
+            "title": "Finish remaining 4 chapters",
+            "kind": "task",
+            "completed": false
+          },
+          {
+            "id": "t_7",
+            "title": "Build personal reference checklist",
+            "kind": "checkpoint",
+            "completed": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "goal_halfmarathon",
+    "title": "Build Aerobic Base to 120 km Running Volume",
+    "description": "Consistent zone-2 cardio and strength work without injury.",
+    "category": "Fitness",
+    "priority": "high",
+    "status": "active",
+    "startDate": "2026-10-23",
