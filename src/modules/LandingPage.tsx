@@ -448,3 +448,228 @@ export const LandingPage: React.FC = () => {
 
         <div className="lg:col-span-6 p-8 sm:p-12 lg:p-16 bg-white dark:bg-[#231E2A] flex flex-col justify-between gap-8">
           <div>
+            <div className="text-xs font-medium text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+              Interactive Workspace Preview · Live Local Data
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-[#302B34] dark:text-[#FFF9F0]">
+              Try checking off today’s habits directly
+            </h2>
+            <p className="mt-2 text-sm text-[#302B34]/75 dark:text-[#E9E1F5]/75">
+              Every toggle immediately persists to <span className="font-mono text-xs">HabitForgeData/habits.json</span> and updates your 7-day completion bars below.
+            </p>
+
+            {/* Interactive Habit Check-in List */}
+            <ul className="mt-6 divide-y divide-[#493B54]/10 dark:divide-[#BCA9DC]/12 border-y border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+              {scheduledToday.slice(0, 4).map((habit) => {
+                const log = logIndex.get(`${habit.id}::${todayKey}`);
+                const done = isHabitCompletedOnDate(habit, log);
+                return (
+                  <li key={habit.id} className="py-3.5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          requireAuth(
+                            () => toggleHabitCompletion(habit.id, todayKey),
+                            `Sign in to check off "${habit.name}" and save your daily progress.`
+                          )
+                        }
+                        aria-label={done ? `Undo ${habit.name}` : `Complete ${habit.name}`}
+                        className={`h-6 w-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          done
+                            ? 'bg-[#493B54] border-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:border-[#BCA9DC] dark:text-[#1C1821]'
+                            : 'border-[#493B54]/35 dark:border-[#BCA9DC]/40 hover:border-[#493B54]'
+                        }`}
+                      >
+                        {done && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+                      </button>
+                      <div className="min-w-0">
+                        <div
+                          className={`text-sm font-medium truncate ${
+                            done
+                              ? 'line-through text-[#302B34]/50 dark:text-[#E9E1F5]/45'
+                              : 'text-[#302B34] dark:text-[#FFF9F0]'
+                          }`}
+                        >
+                          {habit.name}
+                        </div>
+                        <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+                          {habit.category} ·{' '}
+                          {habit.trackingType === 'boolean'
+                            ? done
+                              ? 'Completed'
+                              : 'Pending'
+                            : `${log?.value ?? 0}/${habit.targetValue} ${habit.unit}`}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs tabular-nums text-[#493B54]/70 dark:text-[#BCA9DC]/75 shrink-0">
+                      {done ? '100%' : '0%'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Live 7-Day Adherence Mini-Bars */}
+          <div>
+            <div className="flex items-center justify-between text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 mb-3">
+              <span>Live 7-Day Completion Rhythm</span>
+              <span className="font-mono tabular-nums font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                Today: {todaySummary.completionPercentage}%
+              </span>
+            </div>
+            <div className="grid grid-cols-7 gap-2 items-end h-24">
+              {last7Days.map((day) => (
+                <div key={day.date} className="flex flex-col items-center gap-1 h-full justify-end">
+                  <div className="w-full h-16 rounded-md bg-[#E9E1F5]/80 dark:bg-[#352C40] flex items-end overflow-hidden">
+                    <div
+                      className={`w-full transition-all duration-300 ${
+                        day.date === todayKey
+                          ? 'bg-[#493B54] dark:bg-[#BCA9DC]'
+                          : 'bg-[#BCA9DC] dark:bg-[#7A6496]'
+                      }`}
+                      style={{ height: `${Math.max(6, day.percentage)}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-mono tabular-nums text-[#493B54]/65 dark:text-[#BCA9DC]/65">
+                    {day.label.split(' ')[1]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Architecture Band: 3 Equal Edge-to-Edge Columns with zero gaps */}
+      <section
+        id="architecture"
+        className="w-full grid grid-cols-1 lg:grid-cols-3 gap-0 border-b border-[#493B54]/14 dark:border-[#BCA9DC]/16 bg-[#FFF9F0] dark:bg-[#1C1821]"
+      >
+        <div className="p-8 sm:p-12 border-b lg:border-b-0 lg:border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14">
+          <div className="font-mono text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Local File Persistence
+          </div>
+          <h3 className="mt-2 font-display text-lg font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+            Zero Database Lock-In
+          </h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#302B34]/75 dark:text-[#E9E1F5]/75">
+            Every habit, goal, routine, challenge, journal entry, and backup lives inside human-readable JSON files in <span className="font-mono text-xs">HabitForgeData/</span> mirrored to Browser LocalStorage.
+          </p>
+        </div>
+
+        <div className="p-8 sm:p-12 border-b lg:border-b-0 lg:border-r border-[#493B54]/12 dark:border-[#BCA9DC]/14">
+          <div className="font-mono text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Deterministic Engine
+          </div>
+          <h3 className="mt-2 font-display text-lg font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+            Real Math, Never Fabricated Stats
+          </h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#302B34]/75 dark:text-[#E9E1F5]/75">
+            Backed by Python Django and a specialized Flask analytics service that validate calendar leap years, time zone boundaries, and scheduled rest days deterministically.
+          </p>
+        </div>
+
+        <div className="p-8 sm:p-12">
+          <div className="font-mono text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+            Ownership &amp; Portability
+          </div>
+          <h3 className="mt-2 font-display text-lg font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+            One-Click Backups &amp; Printable Reports
+          </h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#302B34]/75 dark:text-[#E9E1F5]/75">
+            Generate weekly, monthly, habit performance, and goal achievement reports in CSV or JSON, print clean summaries, and restore point-in-time local backups anytime.
+          </p>
+        </div>
+      </section>
+
+      {/* Final Conversion Band + Quiet Edge-to-Edge Footer */}
+      <section className="w-full bg-[#493B54] dark:bg-[#272030] text-[#FFF9F0] px-8 sm:px-12 lg:px-16 py-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+            Ready to build a calmer daily system?
+          </h2>
+          <p className="mt-2 text-sm text-[#E9E1F5]/85 max-w-xl">
+            Step directly into your local HabitForge workspace—no sign-ups, no cloud lock-in, and every control connected to live persistence.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveRoute('dashboard')}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium bg-[#FFF9F0] text-[#302B34] hover:bg-[#E9E1F5] transition-colors whitespace-nowrap shrink-0 w-fit"
+        >
+          Open HabitForge Workspace
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </section>
+
+      <footer className="w-full bg-white dark:bg-[#1C1821] border-t border-[#493B54]/12 dark:border-[#BCA9DC]/14 px-8 sm:px-12 lg:px-16 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="font-display font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+            HabitForge
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Offline-First Personal Habit &amp; Goal Platform</span>
+        </div>
+
+        <div className="flex items-center gap-5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveRoute('dashboard')}
+            className="hover:text-[#302B34] dark:hover:text-[#FFF9F0] hover:underline"
+          >
+            Dashboard
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveRoute('reports')}
+            className="hover:text-[#302B34] dark:hover:text-[#FFF9F0] hover:underline"
+          >
+            Reports Studio
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveRoute('settings')}
+            className="hover:text-[#302B34] dark:hover:text-[#FFF9F0] hover:underline"
+          >
+            Personalization
+          </button>
+          <button
+            type="button"
+            onClick={() => updateSettings({ theme: isDark ? 'light' : 'dark' })}
+            className="inline-flex items-center gap-1.5 hover:text-[#302B34] dark:hover:text-[#FFF9F0]"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            {isDark ? 'Light Mode' : 'Dark Mode'}
+          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={() => logoutAccount()}
+              className="inline-flex items-center gap-1.5 text-[#493B54] dark:text-[#E9E1F5] hover:underline"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out ({currentUser?.name})
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                openAuthModal('Sign in to your local HabitForge account.', () =>
+                  setActiveRoute('dashboard')
+                )
+              }
+              className="inline-flex items-center gap-1.5 text-[#493B54] dark:text-[#E9E1F5] hover:underline"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Sign In
+            </button>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+};
