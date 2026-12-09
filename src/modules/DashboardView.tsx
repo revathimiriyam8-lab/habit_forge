@@ -371,3 +371,190 @@ export const DashboardView: React.FC = () => {
                       </div>
                       <span
                         className={`text-[11px] whitespace-nowrap ${
+                          isToday
+                            ? 'font-semibold text-[#493B54] dark:text-[#FFF9F0]'
+                            : 'text-[#493B54]/65 dark:text-[#BCA9DC]/65'
+                        }`}
+                      >
+                        {day.label.split(' ')[1]} {day.label.split(' ')[0]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right Column (5 cols): Streaks, Active Goals, Monthly Stats, Recent Activity */}
+        <div className="lg:col-span-5 space-y-6">
+          {widgets.showStreaks && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                  Current Streaks
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoute('streaks')}
+                  className="text-xs font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline"
+                >
+                  View all
+                </button>
+              </div>
+              {habitStatsList.length === 0 ? (
+                <p className="py-6 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+                  Streaks appear once you track active habits.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10 mt-1">
+                  {habitStatsList.slice(0, 5).map(({ habit, stats }) => (
+                    <li key={habit.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#302B34] dark:text-[#FFF9F0] truncate">
+                          {habit.name}
+                        </div>
+                        <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 font-mono tabular-nums">
+                          Best {stats.longestStreak} · {stats.monthlyConsistency}% 30d
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-[#493B54] dark:text-[#BCA9DC] shrink-0">
+                        <Flame className="h-4 w-4 text-[#A5809F] dark:text-[#F3DCE8]" />
+                        {stats.currentStreak}
+                        <span className="text-xs font-normal text-[#493B54]/60 dark:text-[#BCA9DC]/60">
+                          {habit.schedule.type === 'times_per_week' ? 'wk' : 'd'}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {widgets.showGoals && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                  Active Goals
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoute('goals')}
+                  className="text-xs font-medium text-[#493B54] dark:text-[#BCA9DC] hover:underline"
+                >
+                  Open Studio
+                </button>
+              </div>
+              {activeGoals.length === 0 ? (
+                <p className="py-6 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+                  No active goals yet. Set a measurable goal to track milestones.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-4">
+                  {activeGoals.slice(0, 3).map(({ goal, progress }) => (
+                    <div key={goal.id}>
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="font-medium text-[#302B34] dark:text-[#FFF9F0] truncate">
+                          {goal.title}
+                        </span>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[#493B54] dark:text-[#BCA9DC] shrink-0">
+                          {progress.percentage}%
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 flex items-center gap-1.5">
+                        <span>{goal.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Due {formatDisplayDate(goal.deadline, store.settings.dateFormat)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {goal.measurementMode === 'target'
+                            ? `${goal.currentValue}/${goal.targetValue} ${goal.unit}`
+                            : `${progress.completedMilestones}/${progress.totalMilestones} milestones`}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#F3DCE8] dark:bg-[#383044] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#493B54] dark:bg-[#BCA9DC]"
+                          style={{ width: `${progress.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {widgets.showMonthlyStats && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                  30-Day Snapshot
+                </h3>
+                <span className="text-xs font-mono tabular-nums text-[#493B54]/65 dark:text-[#BCA9DC]/70">
+                  {addDays(todayKey, -29)} → {todayKey}
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                <div className="py-2">
+                  <div className="font-mono text-xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+                    {monthlySummary.completed}
+                  </div>
+                  <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 mt-0.5">
+                    Completed
+                  </div>
+                </div>
+                <div className="py-2 border-x border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                  <div className="font-mono text-xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+                    {monthlySummary.pct}%
+                  </div>
+                  <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 mt-0.5">
+                    30d Rate
+                  </div>
+                </div>
+                <div className="py-2">
+                  <div className="font-mono text-xl font-semibold tabular-nums text-[#302B34] dark:text-[#FFF9F0]">
+                    {activeHabits.length}
+                  </div>
+                  <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 mt-0.5">
+                    Active Habits
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {widgets.showRecentActivity && (
+            <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                <h3 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                  Recent Activity
+                </h3>
+                <Target className="h-4 w-4 text-[#493B54]/50 dark:text-[#BCA9DC]/60" />
+              </div>
+              {store.activities.length === 0 ? (
+                <p className="py-5 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+                  Your recent check-ins, focus sessions, and reflections will appear here.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10 mt-1">
+                  {store.activities.slice(0, 5).map((act) => (
+                    <li key={act.id} className="py-2.5">
+                      <div className="text-sm text-[#302B34] dark:text-[#FFF9F0] font-medium">
+                        {act.title}
+                      </div>
+                      <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 mt-0.5">
+                        {act.detail}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
