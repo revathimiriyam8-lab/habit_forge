@@ -247,3 +247,253 @@ export function calculateHabitStats(
         break;
       }
     }
+
+    const totalExpected = Math.max(1, weeks.length * targetPerWeek);
+    const completionRate = Math.min(100, Math.round((totalCompletions / totalExpected) * 100));
+
+    const thisWeekDates = getWeekDates(todayKey, weekStart);
+    const thisWeekDone = thisWeekDates.filter(
+      (dk) => dk <= todayKey && isHabitCompletedOnDate(habit, logByDate.get(dk))
+    ).length;
+    const weeklyConsistency = Math.min(100, Math.round((thisWeekDone / targetPerWeek) * 100));
+
+    const last4Weeks = weeks.slice(-4);
+    const last4Done = last4Weeks.reduce((s, w) => s + Math.min(w.count, targetPerWeek), 0);
+    const monthlyConsistency =
+      last4Weeks.length > 0
+        ? Math.min(100, Math.round((last4Done / (last4Weeks.length * targetPerWeek)) * 100))
+        : 0;
+
+    const consistencyScore = Math.round(
+      weeklyConsistency * 0.4 + monthlyConsistency * 0.4 + completionRate * 0.2
+    );
+
+    return {
+      habitId: habit.id,
+      currentStreak,
+      longestStreak,
+      totalCompletions,
+      scheduledCount: totalExpected,
+      completionRate,
+      weeklyConsistency,
+      monthlyConsistency,
+      consistencyScore,
+      lastCompletedDate,
+    };
+  }
+
+  // Day-based schedules (daily, weekdays, weekends, specific_days, monthly_days)
+  const start = habit.startDate <= todayKey ? habit.startDate : todayKey;
+  const spanDays = Math.max(0, diffDays(start, todayKey));
+
+  let scheduledCount = 0;
+  let scheduledCompleted = 0;
+  let longestStreak = 0;
+  let running = 0;
+
+  // Iterate forward from startDate to todayKey for longest streak & overall completion rate
+  for (let offset = 0; offset <= spanDays; offset++) {
+    const dk = addDays(start, offset);
+    if (!isHabitScheduledOnDate(habit, dk)) {
+      // Rest day: does not break streak, not counted as missed
+      continue;
+    }
+    scheduledCount++;
+    const done = isHabitCompletedOnDate(habit, logByDate.get(dk));
+    if (done) {
+      scheduledCompleted++;
+      running++;
+      if (running > longestStreak) longestStreak = running;
+    } else if (dk !== todayKey) {
+      // Missed a scheduled past day -> resets streak
+      running = 0;
+    }
+  }
+
+  // Current streak: walk backwards from todayKey; skip rest days; allow today to be pending without breaking streak from yesterday
+  let currentStreak = 0;
+  for (let offset = 0; offset <= spanDays; offset++) {
+    const dk = addDays(todayKey, -offset);
+    if (dk < habit.startDate) break;
+    if (!isHabitScheduledOnDate(habit, dk)) {
+      continue;
+    }
+    const done = isHabitCompletedOnDate(habit, logByDate.get(dk));
+    if (done) {
+      currentStreak++;
+    } else if (offset === 0) {
+      // Today isn't over yet; don't zero out an active streak if yesterday was completed
+      continue;
+    } else {
+      break;
+    }
+  }
+
+  const completionRate =
+    scheduledCount > 0 ? Math.round((scheduledCompleted / scheduledCount) * 100) : 0;
+
+  // Weekly consistency (last 7 days inclusive of today)
+  let weekScheduled = 0;
+  let weekDone = 0;
+  for (let i = 0; i < 7; i++) {
+    const dk = addDays(todayKey, -i);
+    if (dk < habit.startDate) continue;
+    if (isHabitScheduledOnDate(habit, dk)) {
+      weekScheduled++;
+      if (isHabitCompletedOnDate(habit, logByDate.get(dk))) weekDone++;
+    }
+  }
+  const weeklyConsistency =
+    weekScheduled > 0 ? Math.round((weekDone / weekScheduled) * 100) : 0;
+
+  // Monthly consistency (last 30 days inclusive of today)
+  let monthScheduled = 0;
+  let monthDone = 0;
+  for (let i = 0; i < 30; i++) {
+    const dk = addDays(todayKey, -i);
+    if (dk < habit.startDate) continue;
+    if (isHabitScheduledOnDate(habit, dk)) {
+      monthScheduled++;
+      if (isHabitCompletedOnDate(habit, logByDate.get(dk))) monthDone++;
+    }
+  }
+  const monthlyConsistency =
+    monthScheduled > 0 ? Math.round((monthDone / monthScheduled) * 100) : 0;
+
+  const consistencyScore = Math.round(
+    weeklyConsistency * 0.45 + monthlyConsistency * 0.35 + completionRate * 0.2
+  );
+
+  return {
+    habitId: habit.id,
+    currentStreak,
+    longestStreak,
+    totalCompletions,
+    scheduledCount,
+    completionRate,
+    weeklyConsistency,
+    monthlyConsistency,
+    consistencyScore,
+    lastCompletedDate,
+  };
+}
+
+export interface DailySummary {
+  date: string;
+  scheduledCount: number;
+  completedCount: number;
+  pendingCount: number;
+  partialRatioSum: number;
+  completionPercentage: number;
+}
+
+/**
+ * Calculate completion percentage for a single date across active (non-archived) habits.
+ */
+export function calculateDailySummary(
+  habits: Habit[],
+  logs: HabitLog[],
+  dateKey: string
+): DailySummary {
+  const activeHabits = habits.filter((h) => !h.archived && isHabitScheduledOnDate(h, dateKey));
+  const logIndex = buildLogIndex(logs);
+
+  let completedCount = 0;
+  let partialRatioSum = 0;
+
+  for (const h of activeHabits) {
+    const log = logIndex.get(`${h.id}::${dateKey}`);
+    const ratio = getLogProgressRatio(h, log);
+    partialRatioSum += ratio;
+    if (isHabitCompletedOnDate(h, log)) {
+      completedCount++;
+    }
+  }
+
+  const scheduledCount = activeHabits.length;
+  const pendingCount = Math.max(0, scheduledCount - completedCount);
+  const completionPercentage =
+    scheduledCount > 0 ? Math.round((partialRatioSum / scheduledCount) * 100) : 0;
+
+  return {
+    date: dateKey,
+    scheduledCount,
+    completedCount,
+    pendingCount,
+    partialRatioSum,
+    completionPercentage,
+  };
+}
+
+/**
+ * Deterministic goal completion percentage (0..100).
+ */
+export function calculateGoalProgress(goal: Goal): {
+  percentage: number;
+  completedMilestones: number;
+  totalMilestones: number;
+  completedSubtasks: number;
+  totalSubtasks: number;
+  daysRemaining: number;
+  isOverdue: boolean;
+} {
+  const today = getTodayKey();
+  const daysRemaining = diffDays(today, goal.deadline);
+  const isOverdue = goal.status === 'active' && daysRemaining < 0;
+
+  const totalMilestones = goal.milestones.length;
+  let completedMilestones = 0;
+  let totalSubtasks = 0;
+  let completedSubtasks = 0;
+
+  for (const m of goal.milestones) {
+    if (m.tasks.length > 0) {
+      totalSubtasks += m.tasks.length;
+      const done = m.tasks.filter((t) => t.completed).length;
+      completedSubtasks += done;
+      if (m.completed || done === m.tasks.length) {
+        completedMilestones++;
+      }
+    } else if (m.completed) {
+      completedMilestones++;
+    }
+  }
+
+  if (goal.status === 'completed') {
+    return {
+      percentage: 100,
+      completedMilestones,
+      totalMilestones,
+      completedSubtasks,
+      totalSubtasks,
+      daysRemaining,
+      isOverdue: false,
+    };
+  }
+
+  let percentage = 0;
+  if (goal.measurementMode === 'target' && goal.targetValue > 0) {
+    percentage = Math.max(0, Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100)));
+  } else if (totalSubtasks > 0) {
+    percentage = Math.round((completedSubtasks / totalSubtasks) * 100);
+  } else if (totalMilestones > 0) {
+    percentage = Math.round((completedMilestones / totalMilestones) * 100);
+  } else if (goal.targetValue > 0) {
+    percentage = Math.max(0, Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100)));
+  }
+
+  return {
+    percentage,
+    completedMilestones,
+    totalMilestones,
+    completedSubtasks,
+    totalSubtasks,
+    daysRemaining,
+    isOverdue,
+  };
+}
+
+export function calculateChallengeProgress(challenge: Challenge, todayKey: string = getTodayKey()) {
+  const validDates = new Set<string>();
+  const endDate = addDays(challenge.startDate, challenge.durationDays - 1);
+  for (const d of challenge.completedDates) {
