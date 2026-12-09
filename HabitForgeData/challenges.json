@@ -1,0 +1,64 @@
+[
+  {
+    "id": "ch_21reading",
+    "title": "21-Day Screen-Free Reading",
+    "description": "Read at least 20 pages of a physical book every night before sleep.",
+    "category": "Learning",
+    "durationDays": 21,
+    "startDate": "2026-11-25",
+    "dailyRequirement": "20+ pages before 22:30",
+    "completedDates": [
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-28",
+      "2026-11-29",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    "archived": false,
+    "createdAt": "2026-12-07T05:23:57.772Z"
+  },
+  {
+    "id": "ch_30hydration",
+    "title": "30-Day Hydration Reset",
+    "description": "Hit the full 8-glass daily water target for 30 consecutive days.",
+    "category": "Health",
+    "durationDays": 30,
+    "startDate": "2026-11-29",
+    "dailyRequirement": "8 glasses logged before 20:00",
+    "completedDates": [
+      "2026-11-29",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    "archived": false,
+    "createdAt": "2026-12-07T05:23:57.772Z"
+  },
+  {
+    "id": "ch_7focus",
+    "title": "7-Day Morning Focus Sprint",
+    "description": "Complete at least one 50-minute focus block before noon every day.",
+    "category": "Productivity",
+    "durationDays": 7,
+    "startDate": "2026-12-04",
+    "dailyRequirement": "1 deep focus timer session",
+    "completedDates": [
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07"
+    ],
+    "archived": false,
+    "createdAt": "2026-12-07T05:23:57.772Z"
+  }
+]
