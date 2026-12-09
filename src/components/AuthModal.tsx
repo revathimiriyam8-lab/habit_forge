@@ -148,3 +148,153 @@ export const AuthModal: React.FC = () => {
               setErrorMessage(null);
             }}
             className={`py-3 text-xs font-semibold transition-colors border-b-2 ${
+              mode === 'register'
+                ? 'border-[#493B54] dark:border-[#BCA9DC] text-[#302B34] dark:text-[#FFF9F0] bg-white dark:bg-[#231E2A]'
+                : 'border-transparent text-[#493B54]/65 dark:text-[#BCA9DC]/65 hover:text-[#302B34] dark:hover:text-[#FFF9F0]'
+            }`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {!hasLocalAccounts && mode === 'register' && (
+            <div className="px-3.5 py-2.5 rounded-lg bg-[#E9E1F5]/65 dark:bg-[#31283D] text-xs text-[#493B54] dark:text-[#E9E1F5]">
+              First-time setup: create a local password-protected profile saved securely on your machine.
+            </div>
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="px-3.5 py-2.5 rounded-lg bg-[#F3DCE8] dark:bg-[#3F2636] text-xs font-medium text-[#493B54] dark:text-[#FFF9F0] border border-[#493B54]/15 dark:border-[#F3DCE8]/20"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          {mode === 'register' && (
+            <div>
+              <label
+                htmlFor="auth-name"
+                className="block text-xs font-medium text-[#493B54] dark:text-[#E9E1F5] mb-1.5"
+              >
+                Your Name
+              </label>
+              <div className="relative">
+                <User className="h-4 w-4 text-[#493B54]/50 dark:text-[#BCA9DC]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="auth-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Rivera"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg text-sm bg-[#FFF9F0]/60 dark:bg-[#1C1821] border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#302B34] dark:text-[#FFF9F0] placeholder:text-[#493B54]/45 focus:outline-none focus:ring-2 focus:ring-[#493B54] dark:focus:ring-[#BCA9DC]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="auth-email"
+              className="block text-xs font-medium text-[#493B54] dark:text-[#E9E1F5] mb-1.5"
+            >
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="h-4 w-4 text-[#493B54]/50 dark:text-[#BCA9DC]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg text-sm bg-[#FFF9F0]/60 dark:bg-[#1C1821] border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#302B34] dark:text-[#FFF9F0] placeholder:text-[#493B54]/45 focus:outline-none focus:ring-2 focus:ring-[#493B54] dark:focus:ring-[#BCA9DC]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="auth-password"
+              className="block text-xs font-medium text-[#493B54] dark:text-[#E9E1F5] mb-1.5"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="h-4 w-4 text-[#493B54]/50 dark:text-[#BCA9DC]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                required
+                minLength={mode === 'register' ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+                className="w-full pl-9 pr-10 py-2.5 rounded-lg text-sm bg-[#FFF9F0]/60 dark:bg-[#1C1821] border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#302B34] dark:text-[#FFF9F0] placeholder:text-[#493B54]/45 focus:outline-none focus:ring-2 focus:ring-[#493B54] dark:focus:ring-[#BCA9DC]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#493B54]/60 dark:text-[#BCA9DC]/70 hover:text-[#302B34] dark:hover:text-[#FFF9F0]"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {mode === 'register' && (
+            <div>
+              <label
+                htmlFor="auth-confirm-password"
+                className="block text-xs font-medium text-[#493B54] dark:text-[#E9E1F5] mb-1.5"
+              >
+                Confirm Password
+              </label>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-[#493B54]/50 dark:text-[#BCA9DC]/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="auth-confirm-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg text-sm bg-[#FFF9F0]/60 dark:bg-[#1C1821] border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#302B34] dark:text-[#FFF9F0] placeholder:text-[#493B54]/45 focus:outline-none focus:ring-2 focus:ring-[#493B54] dark:focus:ring-[#BCA9DC]"
+                />
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-2.5 px-4 rounded-lg text-sm font-medium bg-[#493B54] text-[#FFF9F0] hover:bg-[#302B34] dark:bg-[#BCA9DC] dark:text-[#1C1821] dark:hover:bg-[#E9E1F5] disabled:opacity-60 transition-colors"
+          >
+            {submitting
+              ? mode === 'login'
+                ? 'Signing in...'
+                : 'Creating account...'
+              : mode === 'login'
+              ? 'Sign In'
+              : 'Create Local Account & Continue'}
+          </button>
+
+          <p className="text-[11px] text-center text-[#493B54]/65 dark:text-[#BCA9DC]/70 pt-1">
+            Stored locally in <span className="font-mono">HabitForgeData/accounts.json</span> with salted password hashing. Zero external database.
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+};
