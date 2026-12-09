@@ -96,3 +96,101 @@ process.on('SIGTERM', () => {
   process.exit(0);
 });
 process.on('exit', cleanupChildren);
+
+async function startServer() {
+  // 1. Start specialized Flask Analytics & Reports processing service
+  flaskProc = spawnPythonService(
+    'flask-analytics',
+    ['flask_analytics/app.py'],
+    { FLASK_ANALYTICS_PORT: String(FLASK_PORT) },
+    (p) => {
+      flaskProc = p;
+    }
+  );
+
+  // 2. Start primary Django Zero-Database Backend
+  djangoProc = spawnPythonService(
+    'django-backend',
+    ['manage.py', 'runserver', `127.0.0.1:${DJANGO_PORT}`, '--noreload'],
+    {
+      FLASK_ANALYTICS_URL: FLASK_BASE,
+      HABITFORGE_DATA_DIR: path.resolve(__dirname, 'HabitForgeData'),
+    },
+    (p) => {
+      djangoProc = p;
+    }
+  );
+
+  const [flaskReady, djangoReady] = await Promise.all([
+    waitForHttpReady(`${FLASK_BASE}/health`, 6000),
+    waitForHttpReady(`${DJANGO_BASE}/api/health`, 8000),
+  ]);
+  console.log(
+    `Python services status -> Django: ${djangoReady ? 'ready' : 'starting'}, Flask Analytics: ${flaskReady ? 'ready' : 'starting'}`
+  );
+
+  const app = express();
+  app.use(express.raw({ type: '*/*', limit: '10mb' }));
+
+  // Proxy all /api/* requests directly to the Python Django backend on loopback
+  app.all('/api/*', async (req, res) => {
+    const targetUrl = `${DJANGO_BASE}${req.originalUrl}`;
+    const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
+
+    const headers: Record<string, string> = {};
+    if (req.headers['content-type']) {
+      headers['content-type'] = String(req.headers['content-type']);
+    }
+    if (req.headers['accept']) {
+      headers['accept'] = String(req.headers['accept']);
+    }
+    if (req.headers['authorization']) {
+      headers['authorization'] = String(req.headers['authorization']);
+    }
+
+    try {
+      const upstream = await fetch(targetUrl, {
+        method: req.method,
+        headers,
+        body: hasBody && Buffer.isBuffer(req.body) && req.body.length > 0 ? new Uint8Array(req.body) : undefined,
+      });
+
+      res.status(upstream.status);
+      const ct = upstream.headers.get('content-type');
+      if (ct) res.setHeader('Content-Type', ct);
+      const cd = upstream.headers.get('content-disposition');
+      if (cd) res.setHeader('Content-Disposition', cd);
+
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.send(buf);
+    } catch {
+      res.status(503).json({
+        error: 'HabitForge Python Django backend is temporarily unavailable. Local browser storage remains active.',
+      });
+    }
+  });
+
+  const isProd = process.env.NODE_ENV === 'production';
+  if (!isProd) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  const PORT = 3000;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(
+      `HabitForge web app on http://localhost:${PORT} -> Django (${DJANGO_BASE}) + Flask (${FLASK_BASE})`
+    );
+  });
+}
+
+startServer();
