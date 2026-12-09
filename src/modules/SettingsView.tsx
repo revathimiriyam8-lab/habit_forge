@@ -228,3 +228,232 @@ export const SettingsView: React.FC = () => {
             <h2 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0] pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
               Habit & Goal Categories
             </h2>
+            <form onSubmit={handleAddCategory} className="flex gap-2">
+              <input
+                type="text"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                placeholder="Add custom category (e.g., Creative Writing)"
+                className="flex-1 px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821] whitespace-nowrap"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </form>
+            <ul className="divide-y divide-[#493B54]/8 dark:divide-[#BCA9DC]/10">
+              {store.settings.categories.map((cat) => (
+                <li key={cat} className="py-2.5 flex items-center justify-between text-sm">
+                  <span className="text-[#302B34] dark:text-[#FFF9F0]">{cat}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveCategory(cat)}
+                    className="text-xs text-[#8F3A4B] dark:text-[#F3B0BE] hover:underline"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Right: Local JSON Storage, Backups, Import/Export & Integrity */}
+        <div className="lg:col-span-6 space-y-6">
+          <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+              <h2 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                Local JSON Storage & Data Integrity
+              </h2>
+              <ShieldCheck className="h-4 w-4 text-[#493B54] dark:text-[#BCA9DC]" />
+            </div>
+
+            <p className="text-xs text-[#493B54]/75 dark:text-[#BCA9DC]/80 leading-relaxed">
+              Zero database architecture. All records are persisted locally across{' '}
+              <span className="font-mono">HabitForgeData/</span> JSON files and mirrored to Browser LocalStorage for offline continuity.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div className="p-3 rounded-lg bg-[#FFF9F0] dark:bg-[#1C1821]">
+                <div className="font-mono text-lg font-semibold tabular-nums">{integrity.summary.habits}</div>
+                <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">Habits</div>
+              </div>
+              <div className="p-3 rounded-lg bg-[#FFF9F0] dark:bg-[#1C1821]">
+                <div className="font-mono text-lg font-semibold tabular-nums">{integrity.summary.logs}</div>
+                <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">Check-ins</div>
+              </div>
+              <div className="p-3 rounded-lg bg-[#FFF9F0] dark:bg-[#1C1821]">
+                <div className="font-mono text-lg font-semibold tabular-nums">{integrity.summary.goals}</div>
+                <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">Goals</div>
+              </div>
+              <div className="p-3 rounded-lg bg-[#FFF9F0] dark:bg-[#1C1821]">
+                <div className="font-mono text-lg font-semibold tabular-nums">{integrity.summary.journal}</div>
+                <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70">Journal</div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-xs text-[#493B54] dark:text-[#BCA9DC]">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  {integrity.valid
+                    ? 'Integrity check passed: all record IDs, dates, and JSON structures are valid.'
+                    : `Found ${integrity.errors.length} integrity warning(s).`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRunIntegrityCheck}
+                className="text-xs font-medium underline hover:opacity-80 whitespace-nowrap shrink-0"
+              >
+                Verify Local Files
+              </button>
+            </div>
+
+            {integrityAudit?.files && integrityAudit.files.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px] font-mono text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                {integrityAudit.files.map((f) => (
+                  <div
+                    key={f.file}
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-[#FFF9F0] dark:bg-[#1C1821]"
+                  >
+                    <span className="truncate">{f.file}</span>
+                    <span className="tabular-nums ml-2 shrink-0">
+                      {f.exists ? `${(f.sizeBytes / 1024).toFixed(1)} KB` : 'Pending'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2.5 flex-wrap pt-2">
+              <button
+                type="button"
+                onClick={handleExportFullJson}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export All JSON
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Import JSON
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImportFile}
+                className="hidden"
+              />
+            </div>
+          </section>
+
+          <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+              <div>
+                <h2 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                  Local Snapshots & Restore
+                </h2>
+                <p className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75 mt-0.5">
+                  Saved directly to HabitForgeData/backups/
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => createBackup()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#E9E1F5] text-[#493B54] dark:bg-[#3A3045] dark:text-[#FFF9F0] whitespace-nowrap"
+              >
+                <HardDrive className="h-3.5 w-3.5" />
+                Create Backup
+              </button>
+            </div>
+
+            {backups.length === 0 ? (
+              <p className="py-4 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+                No backup files yet. Click “Create Backup” to save a point-in-time local JSON snapshot.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#493B54]/10 dark:divide-[#BCA9DC]/12 max-h-60 overflow-y-auto">
+                {backups.map((bk) => (
+                  <li key={bk.filename} className="py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-mono text-xs text-[#302B34] dark:text-[#FFF9F0] truncate">
+                        {bk.filename}
+                      </div>
+                      <div className="text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 font-mono tabular-nums">
+                        {bk.habitCount} habits · {bk.goalCount} goals · {(bk.sizeBytes / 1024).toFixed(1)} KB
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => restoreBackup(bk.filename)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5] hover:bg-[#E9E1F5]/60 dark:hover:bg-[#352C40] shrink-0"
+                    >
+                      Restore
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6 space-y-4">
+            <h2 className="font-display text-base font-semibold text-[#302B34] dark:text-[#FFF9F0] pb-3 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+              Workspace Data Controls
+            </h2>
+            <div className="flex items-center gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={resetToSampleData}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 text-[#493B54] dark:text-[#E9E1F5]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Load Sample Data
+              </button>
+
+              {!confirmClear ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-[#8F3A4B] dark:text-[#F3B0BE] border border-[#C985A2]/40 hover:bg-[#F3DCE8]/50 dark:hover:bg-[#492A37]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Clear All Records
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearAllUserData();
+                      setConfirmClear(false);
+                    }}
+                    className="px-3.5 py-2 rounded-lg text-xs font-medium bg-[#8F3A4B] text-white"
+                  >
+                    Confirm Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="px-3 py-2 rounded-lg text-xs font-medium border border-[#493B54]/20"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
