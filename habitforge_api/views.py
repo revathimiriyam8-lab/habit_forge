@@ -839,3 +839,424 @@ def challenge_detail_view(request: HttpRequest, challenge_id: str) -> JsonRespon
     return JsonResponse({"error": "Method not allowed"}, status=405)
 
 
+@csrf_exempt
+def challenge_toggle_date_view(request: HttpRequest, challenge_id: str) -> JsonResponse:
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, c in enumerate(store["challenges"]) if c["id"] == challenge_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Challenge not found."}, status=404)
+
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    date_key = data.get("date")
+    if not is_valid_date_key(date_key):
+        return JsonResponse({"error": "Valid YYYY-MM-DD date is required."}, status=400)
+
+    ch = dict(store["challenges"][idx])
+    dates = set(ch.get("completedDates") or [])
+    adding = date_key not in dates
+    if adding:
+        dates.add(date_key)
+        _append_activity(store, "challenge", f'Checked into "{ch["title"]}"', f"Day logged: {date_key}")
+    else:
+        dates.discard(date_key)
+    ch["completedDates"] = sorted(dates)
+    store["challenges"][idx] = ch
+    storage.write_store(store)
+    return JsonResponse(
+        {
+            "ok": True,
+            "challenge": ch,
+            "progress": calculate_challenge_progress(ch),
+            "activities": store["activities"],
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Module 12: Journal & Reflection
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def journal_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        q = (request.GET.get("q") or "").strip().lower()
+        mood = (request.GET.get("mood") or "").strip().lower()
+        entries = list(store["journal"])
+        if mood and mood != "all":
+            entries = [e for e in entries if e.get("mood") == mood]
+        if q:
+            entries = [
+                e
+                for e in entries
+                if q in (e.get("title") or "").lower()
+                or q in (e.get("content") or "").lower()
+                or q in (e.get("habitReflection") or "").lower()
+                or q in (e.get("goalReflection") or "").lower()
+                or any(q in str(t).lower() for t in (e.get("tags") or []))
+            ]
+        return JsonResponse({"journal": entries})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_journal_payload(data, partial=False)
+        if not valid:
+            return JsonResponse({"error": "Invalid journal entry.", "details": errors}, status=400)
+
+        now = _now_iso()
+        entry = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("jr"),
+            "date": data["date"],
+            "title": str(data.get("title") or f'Reflection · {data["date"]}').strip(),
+            "content": str(data.get("content") or "").strip(),
+            "mood": data.get("mood") or "calm",
+            "habitReflection": str(data.get("habitReflection") or "").strip(),
+            "goalReflection": str(data.get("goalReflection") or "").strip(),
+            "observations": str(data.get("observations") or "").strip(),
+            "tags": [str(t).strip() for t in (data.get("tags") or []) if str(t).strip()],
+            "linkedHabitIds": data.get("linkedHabitIds") or [],
+            "linkedGoalIds": data.get("linkedGoalIds") or [],
+            "createdAt": now,
+            "updatedAt": now,
+        }
+        store["journal"].insert(0, entry)
+        _append_activity(store, "journal", f'Logged reflection "{entry["title"]}"', f'{entry["date"]} · {entry["mood"]}')
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "entry": entry, "activities": store["activities"]}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def journal_detail_view(request: HttpRequest, entry_id: str) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, j in enumerate(store["journal"]) if j["id"] == entry_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Journal entry not found."}, status=404)
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_journal_payload(data, partial=True)
+        if not valid:
+            return JsonResponse({"error": "Invalid journal update.", "details": errors}, status=400)
+        entry = dict(store["journal"][idx])
+        for field in (
+            "date",
+            "title",
+            "content",
+            "mood",
+            "habitReflection",
+            "goalReflection",
+            "observations",
+            "tags",
+            "linkedHabitIds",
+            "linkedGoalIds",
+        ):
+            if field in data:
+                entry[field] = data[field]
+        entry["updatedAt"] = _now_iso()
+        store["journal"][idx] = entry
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "entry": entry})
+
+    if request.method == "DELETE":
+        store["journal"].pop(idx)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "deletedId": entry_id})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+# ---------------------------------------------------------------------------
+# Module 10: Productivity Timer Sessions
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def timer_sessions_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        return JsonResponse({"timerSessions": store["timerSessions"]})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_timer_session_payload(data)
+        if not valid:
+            return JsonResponse({"error": "Invalid timer session.", "details": errors}, status=400)
+
+        now = _now_iso()
+        session = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("ts"),
+            "mode": data["mode"],
+            "label": str(data.get("label") or "Focus Session").strip(),
+            "durationSeconds": int(data["durationSeconds"]),
+            "completedSeconds": int(data["completedSeconds"]),
+            "completed": bool(data.get("completed", True)),
+            "habitId": data.get("habitId") or None,
+            "goalId": data.get("goalId") or None,
+            "startedAt": data.get("startedAt") or now,
+            "endedAt": data.get("endedAt") or now,
+            "date": data["date"],
+        }
+        store["timerSessions"].insert(0, session)
+        mins = round(session["completedSeconds"] / 60)
+        _append_activity(
+            store,
+            "timer",
+            f"Completed {mins}m {session['mode'].replace('_', ' ')}",
+            session["label"],
+        )
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "session": session, "activities": store["activities"]}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def timer_session_detail_view(request: HttpRequest, session_id: str) -> JsonResponse:
+    if request.method != "DELETE":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    storage = get_storage()
+    store = storage.load_store()
+    before = len(store["timerSessions"])
+    store["timerSessions"] = [s for s in store["timerSessions"] if s["id"] != session_id]
+    if len(store["timerSessions"]) == before:
+        return JsonResponse({"error": "Timer session not found."}, status=404)
+    storage.write_store(store)
+    return JsonResponse({"ok": True, "deletedId": session_id})
+
+
+# ---------------------------------------------------------------------------
+# Module 13: Reminders
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def reminders_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        return JsonResponse({"reminders": store["reminders"]})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_reminder_payload(data, partial=False)
+        if not valid:
+            return JsonResponse({"error": "Invalid reminder payload.", "details": errors}, status=400)
+
+        rem = {
+            "id": data.get("id") if isinstance(data.get("id"), str) and data["id"].strip() else generate_id("rem"),
+            "title": data["title"].strip(),
+            "time": data["time"],
+            "daysOfWeek": data.get("daysOfWeek") or [0, 1, 2, 3, 4, 5, 6],
+            "habitId": data.get("habitId") or None,
+            "enabled": bool(data.get("enabled", True)),
+            "sound": bool(data.get("sound", True)),
+            "notes": str(data.get("notes") or "").strip() or None,
+        }
+        store["reminders"].append(rem)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "reminder": rem}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def reminder_detail_view(request: HttpRequest, reminder_id: str) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+    idx = next((i for i, r in enumerate(store["reminders"]) if r["id"] == reminder_id), None)
+    if idx is None:
+        return JsonResponse({"error": "Reminder not found."}, status=404)
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_reminder_payload(data, partial=True)
+        if not valid:
+            return JsonResponse({"error": "Invalid reminder update.", "details": errors}, status=400)
+        rem = dict(store["reminders"][idx])
+        for field in ("title", "time", "daysOfWeek", "habitId", "enabled", "sound", "notes", "lastTriggeredDate"):
+            if field in data:
+                rem[field] = data[field]
+        store["reminders"][idx] = rem
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "reminder": rem})
+
+    if request.method == "DELETE":
+        store["reminders"].pop(idx)
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "deletedId": reminder_id})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+# ---------------------------------------------------------------------------
+# Module 9 & 14: Analytics & Reports (delegated to Flask service with fallback)
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def analytics_view(request: HttpRequest) -> JsonResponse:
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+
+    storage = get_storage()
+    store = storage.load_store()
+    today = request.GET.get("today") or get_today_key()
+    if not is_valid_date_key(today):
+        return JsonResponse({"error": "Invalid today query parameter."}, status=400)
+
+    try:
+        range_days = max(7, min(365, int(request.GET.get("days", "30"))))
+    except ValueError:
+        return JsonResponse({"error": "days must be an integer between 7 and 365."}, status=400)
+
+    week_start = int(store["settings"].get("weekStart", 1))
+    payload = {
+        "habits": store["habits"],
+        "logs": store["logs"],
+        "today": today,
+        "weekStart": week_start,
+        "rangeDays": range_days,
+    }
+
+    flask_result = _call_flask_service("/analytics/compute", payload)
+    if flask_result is not None:
+        return JsonResponse(flask_result)
+
+    fallback = compute_analytics(store["habits"], store["logs"], today, week_start, range_days)
+    return JsonResponse(fallback)
+
+
+@csrf_exempt
+def reports_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    if request.method == "GET":
+        return JsonResponse({"reports": storage.list_reports()})
+
+    if request.method == "POST":
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        rtype = str(data.get("type") or "weekly")
+        fmt = "csv" if data.get("format") == "csv" else "json"
+        if rtype not in VALID_REPORT_TYPES:
+            return JsonResponse({"error": "Invalid report type."}, status=400)
+
+        content = data.get("content")
+        if content is None:
+            store = storage.load_store()
+            built = _call_flask_service("/reports/build", {"store": store, "type": rtype})
+            if built is None:
+                built = build_report(store, rtype)
+            content = built["csv"] if fmt == "csv" else built["json"]
+
+        filename, reports = storage.save_report(rtype, fmt, content)
+        return JsonResponse({"ok": True, "filename": filename, "reports": reports}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def report_generate_view(request: HttpRequest) -> HttpResponse:
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    rtype = request.GET.get("type", "weekly")
+    fmt = request.GET.get("format", "json")
+    if rtype not in VALID_REPORT_TYPES:
+        return JsonResponse({"error": "Invalid report type."}, status=400)
+    if fmt not in ("json", "csv"):
+        return JsonResponse({"error": "format must be json or csv."}, status=400)
+
+    storage = get_storage()
+    store = storage.load_store()
+    built = _call_flask_service("/reports/build", {"store": store, "type": rtype})
+    if built is None:
+        built = build_report(store, rtype)
+
+    if fmt == "csv":
+        resp = HttpResponse(built["csv"], content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = f'attachment; filename="habitforge_{rtype}_{get_today_key()}.csv"'
+        return resp
+    return JsonResponse(built)
+
+
+# ---------------------------------------------------------------------------
+# Module 15: Settings, Backups, Restore & Integrity Audit
+# ---------------------------------------------------------------------------
+@csrf_exempt
+def settings_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    store = storage.load_store()
+
+    if request.method == "GET":
+        return JsonResponse({"settings": store["settings"]})
+
+    if request.method in ("PATCH", "PUT"):
+        data, err = _parse_json_body(request)
+        if err:
+            return err
+        valid, errors = validate_settings_payload(data)
+        if not valid:
+            return JsonResponse({"error": "Invalid settings update.", "details": errors}, status=400)
+
+        merged = dict(store["settings"])
+        for k, v in data.items():
+            if k == "dashboardWidgets" and isinstance(v, dict):
+                merged["dashboardWidgets"] = {**(merged.get("dashboardWidgets") or {}), **v}
+            else:
+                merged[k] = v
+        store["settings"] = merged
+        storage.write_store(store)
+        return JsonResponse({"ok": True, "settings": merged})
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def backups_collection_view(request: HttpRequest) -> JsonResponse:
+    storage = get_storage()
+    if request.method == "GET":
+        return JsonResponse({"backups": storage.list_backups()})
+    if request.method == "POST":
+        filename, backups = storage.create_backup()
+        return JsonResponse({"ok": True, "filename": filename, "backups": backups}, status=201)
+    return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+@csrf_exempt
+def backup_restore_view(request: HttpRequest) -> JsonResponse:
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    data, err = _parse_json_body(request)
+    if err:
+        return err
+    filename = str(data.get("filename") or "")
+    storage = get_storage()
+    restored, error_msg = storage.restore_backup(filename)
+    if error_msg or restored is None:
+        status = 404 if error_msg == "Backup file not found." else 400
+        return JsonResponse({"error": error_msg or "Failed to restore backup."}, status=status)
+    return JsonResponse({"ok": True, "store": restored})
+
+
+@csrf_exempt
+def integrity_view(request: HttpRequest) -> JsonResponse:
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    storage = get_storage()
+    return JsonResponse(storage.integrity_audit())
