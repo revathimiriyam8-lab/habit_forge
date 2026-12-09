@@ -371,3 +371,189 @@ export const HabitBuilderView: React.FC = () => {
                 className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
               />
             </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                Start Date
+              </label>
+              <input
+                type="date"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-1.5">
+                Optional Reminder
+              </label>
+              <input
+                type="time"
+                value={form.reminderTime}
+                onChange={(e) => setForm({ ...form, reminderTime: e.target.value })}
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#493B54]/80 dark:text-[#BCA9DC]/85 mb-2">
+              Accent Tone
+            </label>
+            <div className="flex items-center gap-2">
+              {PALETTE_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch}
+                  type="button"
+                  onClick={() => setForm({ ...form, color: swatch })}
+                  className={`h-7 w-7 rounded-full transition-transform ${
+                    form.color === swatch
+                      ? 'ring-2 ring-offset-2 ring-[#493B54] dark:ring-[#BCA9DC] dark:ring-offset-[#25202C] scale-105'
+                      : 'opacity-80 hover:opacity-100'
+                  }`}
+                  style={{ backgroundColor: swatch }}
+                  aria-label={`Select color ${swatch}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#493B54] text-[#FFF9F0] hover:bg-[#302B34] dark:bg-[#BCA9DC] dark:text-[#1C1821] dark:hover:bg-[#E9E1F5] transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            {editingId ? 'Save Changes' : 'Create Habit'}
+          </button>
+        </form>
+      </section>
+
+      {/* Right: Managed Habit Library */}
+      <section className="lg:col-span-7 bg-white dark:bg-[#25202C] border border-[#493B54]/12 dark:border-[#BCA9DC]/15 rounded-xl p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+          <div className="flex items-center gap-1 p-1 bg-[#E9E1F5]/70 dark:bg-[#1C1821] rounded-lg w-fit">
+            <button
+              type="button"
+              onClick={() => setViewMode('active')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                viewMode === 'active'
+                  ? 'bg-white dark:bg-[#3A3045] text-[#302B34] dark:text-[#FFF9F0] shadow-xs'
+                  : 'text-[#493B54]/75 dark:text-[#BCA9DC]/75'
+              }`}
+            >
+              Active ({store.habits.filter((h) => !h.archived).length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('archived')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                viewMode === 'archived'
+                  ? 'bg-white dark:bg-[#3A3045] text-[#302B34] dark:text-[#FFF9F0] shadow-xs'
+                  : 'text-[#493B54]/75 dark:text-[#BCA9DC]/75'
+              }`}
+            >
+              Archived ({store.habits.filter((h) => h.archived).length})
+            </button>
+          </div>
+
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter habits..."
+            className="px-3 py-1.5 text-sm rounded-lg border border-[#493B54]/15 dark:border-[#BCA9DC]/20 bg-[#FFF9F0] dark:bg-[#1C1821] text-[#302B34] dark:text-[#FFF9F0] sm:w-56"
+          />
+        </div>
+
+        {filteredHabits.length === 0 ? (
+          <div className="py-12 text-center text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+            {viewMode === 'archived'
+              ? 'No archived habits.'
+              : 'No active habits match your filter.'}
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#493B54]/10 dark:divide-[#BCA9DC]/12 mt-1">
+            {filteredHabits.map((habit) => {
+              const stats = calculateHabitStats(habit, store.logs, todayKey, store.settings.weekStart);
+              return (
+                <li key={habit.id} className="py-4 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: habit.color }}
+                      />
+                      <span className="text-sm font-semibold text-[#302B34] dark:text-[#FFF9F0] truncate">
+                        {habit.name}
+                      </span>
+                    </div>
+                    {habit.description && (
+                      <p className="mt-1 text-xs text-[#302B34]/70 dark:text-[#E9E1F5]/70">
+                        {habit.description}
+                      </p>
+                    )}
+                    <div className="mt-1.5 text-xs text-[#493B54]/65 dark:text-[#BCA9DC]/70 flex items-center gap-1.5 flex-wrap">
+                      <span>{habit.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{describeSchedule(habit)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {habit.trackingType === 'boolean'
+                          ? 'Check-off'
+                          : `${habit.targetValue} ${habit.unit}/day`}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        Started {formatDisplayDate(habit.startDate, store.settings.dateFormat)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {stats.totalCompletions} completions
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(habit)}
+                      className="p-2 rounded-lg text-[#493B54] dark:text-[#BCA9DC] hover:bg-[#E9E1F5]/70 dark:hover:bg-[#352C40]"
+                      title="Edit habit"
+                      aria-label={`Edit ${habit.name}`}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleArchiveHabit(habit.id)}
+                      className="p-2 rounded-lg text-[#493B54] dark:text-[#BCA9DC] hover:bg-[#E9E1F5]/70 dark:hover:bg-[#352C40]"
+                      title={habit.archived ? 'Restore habit' : 'Archive habit'}
+                      aria-label={habit.archived ? `Restore ${habit.name}` : `Archive ${habit.name}`}
+                    >
+                      {habit.archived ? (
+                        <ArchiveRestore className="h-4 w-4" />
+                      ) : (
+                        <Archive className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteHabit(habit.id)}
+                      className="p-2 rounded-lg text-[#8F3A4B] dark:text-[#F3B0BE] hover:bg-[#F3DCE8]/70 dark:hover:bg-[#492A37]"
+                      title="Delete habit"
+                      aria-label={`Delete ${habit.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};
