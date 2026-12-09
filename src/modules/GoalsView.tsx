@@ -482,3 +482,245 @@ export const GoalsView: React.FC = () => {
                       onClick={() => updateGoal(selectedGoal.id, { status: 'active' })}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#493B54]/20 dark:border-[#BCA9DC]/25 whitespace-nowrap"
                     >
+                      Reopen
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateGoal(selectedGoal.id, {
+                        status: selectedGoal.status === 'archived' ? 'active' : 'archived',
+                      })
+                    }
+                    className="p-2 rounded-lg text-[#493B54] dark:text-[#BCA9DC] hover:bg-[#E9E1F5]/70 dark:hover:bg-[#352C40]"
+                    title={selectedGoal.status === 'archived' ? 'Restore goal' : 'Archive goal'}
+                  >
+                    <Archive className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteGoal(selectedGoal.id)}
+                    className="p-2 rounded-lg text-[#8F3A4B] dark:text-[#F3B0BE] hover:bg-[#F3DCE8]/70 dark:hover:bg-[#492A37]"
+                    title="Delete goal"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Measurable Target Updater (if target mode) */}
+              {selectedGoal.measurementMode === 'target' && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-4 rounded-xl bg-[#FFF9F0] dark:bg-[#1C1821] border border-[#493B54]/10 dark:border-[#BCA9DC]/12">
+                  <div>
+                    <div className="text-xs font-medium text-[#493B54]/75 dark:text-[#BCA9DC]/80">
+                      Measurable Target Progress
+                    </div>
+                    <div className="text-sm font-mono tabular-nums font-semibold text-[#302B34] dark:text-[#FFF9F0] mt-0.5">
+                      {selectedGoal.currentValue} / {selectedGoal.targetValue} {selectedGoal.unit}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      value={selectedGoal.currentValue}
+                      onChange={(e) =>
+                        updateGoal(selectedGoal.id, {
+                          currentValue: Math.max(0, Number(e.target.value) || 0),
+                        })
+                      }
+                      className="w-28 px-3 py-1.5 text-sm font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-white dark:bg-[#25202C]"
+                    />
+                    <span className="text-xs text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                      {selectedGoal.unit}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Breakdown Studio: Milestones & Action Checkpoints */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-display text-sm font-semibold text-[#302B34] dark:text-[#FFF9F0]">
+                    Goal Breakdown Studio · Milestones & Actions
+                  </h3>
+                  <span className="text-xs font-mono tabular-nums text-[#493B54]/70 dark:text-[#BCA9DC]/75">
+                    {selectedProgress.completedMilestones}/{selectedProgress.totalMilestones} milestones ·{' '}
+                    {selectedProgress.completedSubtasks}/{selectedProgress.totalSubtasks} actions
+                  </span>
+                </div>
+
+                {/* Add Milestone Form */}
+                <form onSubmit={handleAddMilestone} className="flex flex-col sm:flex-row gap-2 mb-5">
+                  <input
+                    type="text"
+                    value={newMilestoneTitle}
+                    onChange={(e) => setNewMilestoneTitle(e.target.value)}
+                    placeholder="Add a milestone checkpoint..."
+                    className="flex-1 px-3 py-2 text-sm rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                  />
+                  <input
+                    type="date"
+                    value={newMilestoneDue}
+                    onChange={(e) => setNewMilestoneDue(e.target.value)}
+                    className="px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-[#493B54]/20 dark:border-[#BCA9DC]/25 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg text-xs font-medium bg-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:text-[#1C1821] whitespace-nowrap"
+                  >
+                    Add Milestone
+                  </button>
+                </form>
+
+                {selectedGoal.milestones.length === 0 ? (
+                  <p className="py-6 text-sm text-[#302B34]/65 dark:text-[#E9E1F5]/65">
+                    Break this goal into milestones, daily actions, weekly targets, and checkpoints above.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {selectedGoal.milestones.map((ms, idx) => {
+                      const draft = subtaskDrafts[ms.id] ?? { title: '', kind: 'task' as const };
+                      return (
+                        <div
+                          key={ms.id}
+                          className="pb-4 border-b border-[#493B54]/10 dark:border-[#BCA9DC]/12 last:border-b-0"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleMilestone(ms.id)}
+                                className={`mt-0.5 h-5 w-5 rounded border flex items-center justify-center shrink-0 ${
+                                  ms.completed
+                                    ? 'bg-[#493B54] border-[#493B54] text-[#FFF9F0] dark:bg-[#BCA9DC] dark:border-[#BCA9DC] dark:text-[#1C1821]'
+                                    : 'border-[#493B54]/35 dark:border-[#BCA9DC]/40'
+                                }`}
+                              >
+                                {ms.completed && <Check className="h-3 w-3 stroke-[2.5]" />}
+                              </button>
+                              <div>
+                                <div
+                                  className={`text-sm font-semibold ${
+                                    ms.completed
+                                      ? 'line-through text-[#302B34]/50 dark:text-[#E9E1F5]/45'
+                                      : 'text-[#302B34] dark:text-[#FFF9F0]'
+                                  }`}
+                                >
+                                  0{idx + 1}. {ms.title}
+                                </div>
+                                {ms.dueDate && (
+                                  <div className="text-xs font-mono tabular-nums text-[#493B54]/65 dark:text-[#BCA9DC]/70 mt-0.5">
+                                    Target date: {formatDisplayDate(ms.dueDate, store.settings.dateFormat)}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeMilestone(ms.id)}
+                              className="p-1.5 rounded text-[#8F3A4B]/80 dark:text-[#F3B0BE]/80 hover:bg-[#F3DCE8]/60 dark:hover:bg-[#492A37]"
+                              aria-label="Delete milestone"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Subtasks (tasks / daily actions / weekly targets / checkpoints) */}
+                          <ul className="mt-3 pl-8 space-y-2">
+                            {ms.tasks.map((st) => (
+                              <li
+                                key={st.id}
+                                className="flex items-center justify-between gap-2 text-sm"
+                              >
+                                <label className="flex items-center gap-2.5 cursor-pointer min-w-0">
+                                  <input
+                                    type="checkbox"
+                                    checked={st.completed}
+                                    onChange={() => toggleSubtask(ms.id, st.id)}
+                                    className="rounded accent-[#493B54] dark:accent-[#BCA9DC]"
+                                  />
+                                  <span
+                                    className={`truncate ${
+                                      st.completed
+                                        ? 'line-through text-[#302B34]/50 dark:text-[#E9E1F5]/45'
+                                        : 'text-[#302B34] dark:text-[#FFF9F0]'
+                                    }`}
+                                  >
+                                    {st.title}
+                                  </span>
+                                  <span className="text-xs text-[#493B54]/60 dark:text-[#BCA9DC]/65 whitespace-nowrap">
+                                    · {SUBTASK_KIND_LABELS[st.kind]}
+                                  </span>
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteSubtask(ms.id, st.id)}
+                                  className="text-xs text-[#493B54]/50 hover:text-[#8F3A4B] dark:hover:text-[#F3B0BE] px-1"
+                                  aria-label="Remove item"
+                                >
+                                  Remove
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {/* Add Subtask Inline */}
+                          <div className="mt-3 pl-8 flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              value={draft.title}
+                              onChange={(e) =>
+                                setSubtaskDrafts((prev) => ({
+                                  ...prev,
+                                  [ms.id]: { ...draft, title: e.target.value },
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  addSubtask(ms.id);
+                                }
+                              }}
+                              placeholder="Add task, daily action, weekly target, or checkpoint..."
+                              className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[#493B54]/15 dark:border-[#BCA9DC]/20 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                            />
+                            <select
+                              value={draft.kind}
+                              onChange={(e) =>
+                                setSubtaskDrafts((prev) => ({
+                                  ...prev,
+                                  [ms.id]: {
+                                    ...draft,
+                                    kind: e.target.value as GoalSubtask['kind'],
+                                  },
+                                }))
+                              }
+                              className="px-2.5 py-1.5 text-xs rounded-lg border border-[#493B54]/15 dark:border-[#BCA9DC]/20 bg-[#FFF9F0] dark:bg-[#1C1821]"
+                            >
+                              <option value="task">Task</option>
+                              <option value="daily_action">Daily Action</option>
+                              <option value="weekly_target">Weekly Target</option>
+                              <option value="checkpoint">Checkpoint</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => addSubtask(ms.id)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#E9E1F5] text-[#493B54] dark:bg-[#3A3045] dark:text-[#FFF9F0] whitespace-nowrap"
+                            >
+                              Add Step
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
