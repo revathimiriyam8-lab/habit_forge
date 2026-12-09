@@ -1,0 +1,72 @@
+[
+  {
+    "id": "jr_1",
+    "date": "2026-12-07",
+    "title": "Steady morning cadence",
+    "content": "Starting the morning with breathing before opening messages noticeably lowered mental friction during the deep work block.",
+    "mood": "focused",
+    "habitReflection": "Morning meditation and deep work pair naturally when stacked back-to-back.",
+    "goalReflection": "On pace to finish Chapter 8 of the systems book ahead of next week’s checkpoint.",
+    "observations": "Energy dipped slightly around 15:00 — getting the outdoor walk earlier helps.",
+    "tags": [
+      "focus",
+      "morning",
+      "systems"
+    ],
+    "linkedHabitIds": [
+      "hab_meditation",
+      "hab_deepwork"
+    ],
+    "linkedGoalIds": [
+      "goal_systems"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z"
+  },
+  {
+    "id": "jr_2",
+    "date": "2026-12-06",
+    "title": "Strength recovery and evening reading",
+    "content": "Kept the strength workout moderate and focused on clean form. Finished 30 pages before lights out and slept deeply.",
+    "mood": "calm",
+    "habitReflection": "Scheduled rest days keep strength training sustainable without burnout.",
+    "goalReflection": "Passed 78 km on the aerobic base goal; legs feel fresh.",
+    "observations": "Putting the phone in another room at 21:00 made reading effortless.",
+    "tags": [
+      "recovery",
+      "reading",
+      "sleep"
+    ],
+    "linkedHabitIds": [
+      "hab_strength",
+      "hab_reading"
+    ],
+    "linkedGoalIds": [
+      "goal_halfmarathon"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z"
+  },
+  {
+    "id": "jr_3",
+    "date": "2026-12-04",
+    "title": "Weekly finance review clarity",
+    "content": "Reviewed recurring expenses and moved the monthly surplus into the reserve fund. Small systems reduce background stress.",
+    "mood": "energized",
+    "habitReflection": "Three short expense reviews per week feel much lighter than one long monthly chore.",
+    "goalReflection": "Calm reserve fund reached $4,200 — 70% of target.",
+    "observations": "Clarity around numbers frees attention for deep creative work.",
+    "tags": [
+      "finance",
+      "clarity"
+    ],
+    "linkedHabitIds": [
+      "hab_budget"
+    ],
+    "linkedGoalIds": [
+      "goal_emergency"
+    ],
+    "createdAt": "2026-12-07T05:23:57.772Z",
+    "updatedAt": "2026-12-07T05:23:57.772Z"
+  }
+]
