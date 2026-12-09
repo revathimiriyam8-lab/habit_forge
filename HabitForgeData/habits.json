@@ -668,3 +668,672 @@
     },
     {
       "id": "log_hab_deepwork_2026-11-12",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-12",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-13",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-13",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-17",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-17",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-18",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-18",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-19",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-19",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-20",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-20",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-23",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-23",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-24",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-24",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-25",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-25",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-26",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-26",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-27",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-27",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-11-30",
+      "habitId": "hab_deepwork",
+      "date": "2026-11-30",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-12-01",
+      "habitId": "hab_deepwork",
+      "date": "2026-12-01",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-12-02",
+      "habitId": "hab_deepwork",
+      "date": "2026-12-02",
+      "completed": false,
+      "value": 54,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-12-03",
+      "habitId": "hab_deepwork",
+      "date": "2026-12-03",
+      "completed": true,
+      "value": 90,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_deepwork_2026-12-07",
+      "habitId": "hab_deepwork",
+      "date": "2026-12-07",
+      "completed": true,
+      "value": 90,
+      "note": "Completed early with clear energy.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-10-23",
+      "habitId": "hab_strength",
+      "date": "2026-10-23",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-10-24",
+      "habitId": "hab_strength",
+      "date": "2026-10-24",
+      "completed": false,
+      "value": 27,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-10-26",
+      "habitId": "hab_strength",
+      "date": "2026-10-26",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-10-28",
+      "habitId": "hab_strength",
+      "date": "2026-10-28",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-10-30",
+      "habitId": "hab_strength",
+      "date": "2026-10-30",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-02",
+      "habitId": "hab_strength",
+      "date": "2026-11-02",
+      "completed": false,
+      "value": 27,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-04",
+      "habitId": "hab_strength",
+      "date": "2026-11-04",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-07",
+      "habitId": "hab_strength",
+      "date": "2026-11-07",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-09",
+      "habitId": "hab_strength",
+      "date": "2026-11-09",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-11",
+      "habitId": "hab_strength",
+      "date": "2026-11-11",
+      "completed": false,
+      "value": 27,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-13",
+      "habitId": "hab_strength",
+      "date": "2026-11-13",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-14",
+      "habitId": "hab_strength",
+      "date": "2026-11-14",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-16",
+      "habitId": "hab_strength",
+      "date": "2026-11-16",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-18",
+      "habitId": "hab_strength",
+      "date": "2026-11-18",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-21",
+      "habitId": "hab_strength",
+      "date": "2026-11-21",
+      "completed": false,
+      "value": 27,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-23",
+      "habitId": "hab_strength",
+      "date": "2026-11-23",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-25",
+      "habitId": "hab_strength",
+      "date": "2026-11-25",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-27",
+      "habitId": "hab_strength",
+      "date": "2026-11-27",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-28",
+      "habitId": "hab_strength",
+      "date": "2026-11-28",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-11-30",
+      "habitId": "hab_strength",
+      "date": "2026-11-30",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-12-02",
+      "habitId": "hab_strength",
+      "date": "2026-12-02",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_strength_2026-12-04",
+      "habitId": "hab_strength",
+      "date": "2026-12-04",
+      "completed": true,
+      "value": 45,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-07",
+      "habitId": "hab_reading",
+      "date": "2026-11-07",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-08",
+      "habitId": "hab_reading",
+      "date": "2026-11-08",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-09",
+      "habitId": "hab_reading",
+      "date": "2026-11-09",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-10",
+      "habitId": "hab_reading",
+      "date": "2026-11-10",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-11",
+      "habitId": "hab_reading",
+      "date": "2026-11-11",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-12",
+      "habitId": "hab_reading",
+      "date": "2026-11-12",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-14",
+      "habitId": "hab_reading",
+      "date": "2026-11-14",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-15",
+      "habitId": "hab_reading",
+      "date": "2026-11-15",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-16",
+      "habitId": "hab_reading",
+      "date": "2026-11-16",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-17",
+      "habitId": "hab_reading",
+      "date": "2026-11-17",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-18",
+      "habitId": "hab_reading",
+      "date": "2026-11-18",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-19",
+      "habitId": "hab_reading",
+      "date": "2026-11-19",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-20",
+      "habitId": "hab_reading",
+      "date": "2026-11-20",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-21",
+      "habitId": "hab_reading",
+      "date": "2026-11-21",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-22",
+      "habitId": "hab_reading",
+      "date": "2026-11-22",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-24",
+      "habitId": "hab_reading",
+      "date": "2026-11-24",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-25",
+      "habitId": "hab_reading",
+      "date": "2026-11-25",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-26",
+      "habitId": "hab_reading",
+      "date": "2026-11-26",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-27",
+      "habitId": "hab_reading",
+      "date": "2026-11-27",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-28",
+      "habitId": "hab_reading",
+      "date": "2026-11-28",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-11-29",
+      "habitId": "hab_reading",
+      "date": "2026-11-29",
+      "completed": false,
+      "value": 15,
+      "note": "Partial session on a busy day.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-01",
+      "habitId": "hab_reading",
+      "date": "2026-12-01",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-02",
+      "habitId": "hab_reading",
+      "date": "2026-12-02",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-03",
+      "habitId": "hab_reading",
+      "date": "2026-12-03",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-04",
+      "habitId": "hab_reading",
+      "date": "2026-12-04",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-05",
+      "habitId": "hab_reading",
+      "date": "2026-12-05",
+      "completed": true,
+      "value": 25,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_reading_2026-12-06",
+      "habitId": "hab_reading",
+      "date": "2026-12-06",
+      "completed": true,
+      "value": 25,
+      "note": "Solid rhythm and steady focus.",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-07",
+      "habitId": "hab_meditation",
+      "date": "2026-11-07",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-08",
+      "habitId": "hab_meditation",
+      "date": "2026-11-08",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-09",
+      "habitId": "hab_meditation",
+      "date": "2026-11-09",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-10",
+      "habitId": "hab_meditation",
+      "date": "2026-11-10",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-11",
+      "habitId": "hab_meditation",
+      "date": "2026-11-11",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-12",
+      "habitId": "hab_meditation",
+      "date": "2026-11-12",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-13",
+      "habitId": "hab_meditation",
+      "date": "2026-11-13",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-14",
+      "habitId": "hab_meditation",
+      "date": "2026-11-14",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-15",
+      "habitId": "hab_meditation",
+      "date": "2026-11-15",
+      "completed": true,
+      "value": 1,
+      "note": "",
+      "updatedAt": "2026-12-07T05:23:57.772Z"
+    },
+    {
+      "id": "log_hab_meditation_2026-11-16",
+      "habitId": "hab_meditation",
+      "date": "2026-11-16",
+      "completed": true,
